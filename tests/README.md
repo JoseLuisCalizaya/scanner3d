@@ -8,6 +8,12 @@ Pruebas C++ del proyecto usando `ctest`.
   - lectura, valores por defecto y validacion de `config`;
   - deteccion de features sobre una imagen sintetica, bounds, normalizacion de descriptores y rango de angulos;
   - matching exacto con descriptores unitarios, correspondencia de indices y generacion de pares circulares.
+- `test_geometry.cpp` -> objetivo `scanner_geometry_tests`:
+  - 8 puntos normalizado y restriccion epipolar;
+  - singulares de matriz esencial (1, 1, 0);
+  - triangulacion DLT;
+  - dos vistas: rotacion, traslacion, inliers, reproyeccion y paralaje;
+  - RANSAC con outliers.
 - `opencv_smoke.cpp` -> objetivo `opencv_smoke`:
   - verifica `imwrite`/`imread` de OpenCV.
 
@@ -21,5 +27,5 @@ ctest --test-dir build --output-on-failure
 
 ## Pendiente
 
-- Pruebas sinteticas de geometria: 8 puntos normalizado, RANSAC, matriz esencial, pose y triangulacion.
-- Pruebas de `sfm` incremental, `bundle adjustment` y exportacion `.ply`.
+- Pruebas de `sfm` incremental (PnP + RANSAC y tracks).
+- Pruebas de `bundle adjustment` y exportacion `.ply`.

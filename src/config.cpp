@@ -240,6 +240,12 @@ Config load_config(const std::string& path) {
   config.descriptor_radius = int_or(values, "descriptor_radius", config.descriptor_radius);
   config.max_pair_gap = int_or(values, "max_pair_gap", config.max_pair_gap);
   config.match_ratio = number_or(values, "match_ratio", config.match_ratio);
+  config.ransac_threshold_px =
+      number_or(values, "ransac_threshold_px", config.ransac_threshold_px);
+  config.ransac_max_iterations =
+      int_or(values, "ransac_max_iterations", config.ransac_max_iterations);
+  config.ransac_confidence =
+      number_or(values, "ransac_confidence", config.ransac_confidence);
 
   if (config.image_width <= 0 || config.image_height <= 0) {
     throw std::runtime_error("config: dimensiones de imagen invalidas");
@@ -264,6 +270,15 @@ Config load_config(const std::string& path) {
   }
   if (!(config.match_ratio > 0.0 && config.match_ratio < 1.0)) {
     throw std::runtime_error("config: match_ratio debe estar entre 0 y 1");
+  }
+  if (config.ransac_threshold_px <= 0.0) {
+    throw std::runtime_error("config: ransac_threshold_px debe ser > 0");
+  }
+  if (config.ransac_max_iterations < 1) {
+    throw std::runtime_error("config: ransac_max_iterations debe ser >= 1");
+  }
+  if (!(config.ransac_confidence > 0.0 && config.ransac_confidence < 1.0)) {
+    throw std::runtime_error("config: ransac_confidence debe estar entre 0 y 1");
   }
   return config;
 }

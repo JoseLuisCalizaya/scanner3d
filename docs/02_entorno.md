@@ -42,6 +42,7 @@ scanner3d/
 |-- include/scanner/
 |   |-- config.hpp
 |   |-- features.hpp
+|   |-- geometry.hpp
 |   |-- image_io.hpp
 |   |-- matching.hpp
 |   |-- pipeline.hpp
@@ -50,6 +51,7 @@ scanner3d/
 |-- src/
 |   |-- config.cpp
 |   |-- features.cpp
+|   |-- geometry.cpp
 |   |-- image_io.cpp
 |   |-- matching.cpp
 |   |-- pipeline.cpp
@@ -64,7 +66,8 @@ scanner3d/
 |-- tests/
 |   |-- README.md
 |   |-- opencv_smoke.cpp
-|   `-- test_core.cpp
+|   |-- test_core.cpp
+|   `-- test_geometry.cpp
 |-- data/                   # datasets locales (ignorados)
 `-- out/                    # resultados locales (ignorados, conserva .gitkeep)
 ```
@@ -80,15 +83,17 @@ cmake --build build -j
 ## Estado de verificación
 
 - [x] `CMakeLists.txt` configurado con C++17 y Eigen.
-- [x] Binario `scanner3d 0.3.1` compila y ejecuta features + matching; imprime camara, parametros, resumenes y salidas.
+- [x] Binario `scanner3d 0.4.0` compila y ejecuta features + matching + geometry; imprime camara, parametros, resumenes y salidas.
 - [x] Repositorio local sincronizado con GitHub en `origin/main`.
 - [x] OpenCV C++ 5.0.0 detectado por CMake y enlazado; `opencv_smoke` verifica `imwrite`/`imread`.
 - [x] Orquestador separado en `include/scanner/pipeline.hpp` y `src/pipeline.cpp`; `main.cpp` solo maneja CLI y configuracion.
-- [x] Pruebas basicas en `tests/test_core.cpp`; `ctest --test-dir build --output-on-failure` pasa 2/2.
+- [x] Pruebas basicas en `tests/test_core.cpp` y `tests/test_geometry.cpp`; `ctest --test-dir build --output-on-failure` pasa 3/3.
 - [x] Entorno Python local `.venv/` con `opencv-python-headless 5.1.0`, NumPy, Pillow y matplotlib.
 - [x] Scripts de Fase 1 en `tools/capture/`: organizacion, QC, contact sheet, frames y orquestador.
 - [x] Fase 1 ejecutada con los 33 frames de `video_captura` (QC: 31 ok, 2 low_sharpness).
 - [x] Config `config/video_captura.json` con `K` aproximada (opcion B: fx=fy=600, cx=400, cy=300).
 - [x] Modulos C++ `config`, `image_io` y `features` compilando; 14,656 keypoints en 33 frames.
 - [x] Modulo `matching`: ratio test 0.75, verificacion mutua, 99 pares con gap 1..3, 4,495 matches (promedio 45.4; mejor par 152).
-- [ ] Modulo `geometry`: 8 puntos normalizado, RANSAC, matriz esencial, pose y triangulacion.
+- [x] Modulo `geometry`: 8 puntos normalizado, RANSAC, matriz esencial, pose, quiralidad y triangulacion DLT; 99 pares evaluados, 55 validos, candidato inicial `img_020-img_021` (gap 1, 91 inliers, 0.743 px, 6.679 deg).
+- [x] Pruebas sinteticas de geometria: 8 puntos, triangulacion, dos vistas y RANSAC con outliers.
+- [ ] Modulo `sfm` incremental con PnP + RANSAC y tracks de puntos.

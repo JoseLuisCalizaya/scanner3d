@@ -21,6 +21,9 @@ struct Config {
   int descriptor_radius = 16;
   int max_pair_gap = 3;
   double match_ratio = 0.75;
+  double ransac_threshold_px = 2.0;
+  int ransac_max_iterations = 600;
+  double ransac_confidence = 0.999;
 };
 
 Config load_config(const std::string& path);

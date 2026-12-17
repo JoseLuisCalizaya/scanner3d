@@ -14,5 +14,8 @@
   "min_distance": 10,
   "descriptor_radius": 16,
   "max_pair_gap": 3,
-  "match_ratio": 0.75
+  "match_ratio": 0.75,
+  "ransac_threshold_px": 2.0,
+  "ransac_max_iterations": 600,
+  "ransac_confidence": 0.999
 }
