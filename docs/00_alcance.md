@@ -10,7 +10,7 @@ mostrar tanto el proceso de captura como el resultado obtenido.
 
 | Tema | Decisión |
 |---|---|
-| Salida principal | **Nube de puntos 3D dispersa** en `out/cloud.ply` en primera instancia. La malla se agrega solo si el tiempo alcanza |
+| Salida principal | **Nube de puntos 3D dispersa** en `out/video_captura/cloud.ply` en primera instancia. La malla se agrega solo si el tiempo alcanza |
 | Objeto de prueba | **Por definir** antes de capturar (la taza/*mug* queda solo como ejemplo) |
 | Cámara | **Cámara del celular** (lente principal, sin zoom digital) |
 | Captura | **Manual**, sin turntable: 20–40 fotos alrededor del objeto en 2–3 alturas, con 60–80 % de solapamiento |
@@ -25,7 +25,7 @@ mostrar tanto el proceso de captura como el resultado obtenido.
 
 1. **Evidencia de captura**: video/fotos del recorrido manual, *contact sheet* y protocolo aplicado.
 2. **Repositorio C++** con CMake y binario `scanner3d`.
-3. **Resultado mínimo**: `out/cloud.ply` con colores, más logs de ejecución.
+3. **Resultado mínimo**: `out/video_captura/cloud.ply` con colores, más logs de ejecución.
 4. **Visualización** del resultado (visor/renders) para la demo.
 5. **Reporte** con diagrama del pipeline, explicación de algoritmos, uso mínimo de software externo, métricas y capturas.
 6. **Pruebas**: datos sintéticos y ejecución completa con el dataset real.

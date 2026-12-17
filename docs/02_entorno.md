@@ -113,7 +113,7 @@ cmake --build build -j
 - [x] Entorno Python local `.venv/` con `opencv-python-headless 5.1.0`, NumPy, Pillow y matplotlib.
 - [x] Scripts de Fase 1 en `tools/capture/`: organizacion, QC, contact sheet, frames y orquestador.
 - [x] Fase 1 ejecutada con los 33 frames de `video_captura` (QC: 31 ok, 2 low_sharpness).
-- [x] Config `config/video_captura.json` con `K` aproximada (opcion B: fx=fy=600, cx=400, cy=300).
+- [x] Config `config/video_captura.json`: `K` aproximada (opcion B: fx=fy=600, cx=400, cy=300, k1=k2=0), max_features=1200, quality_level=0.003, min_distance=10, descriptor_radius=16, max_pair_gap=3, match_ratio=0.75, ransac_threshold_px=3.0, ransac_max_iterations=3000, ransac_confidence=0.999, sfm_min_parallax_deg=1.0, ba_huber_delta_px=2.0, ba_max_iterations=50.
 - [x] Modulos C++ `config`, `image_io` y `features` compilando; 14,656 keypoints en 33 frames.
 - [x] Modulo `matching`: ratio test 0.75, verificacion mutua, 99 pares con gap 1..3, 4,495 matches (promedio 45.4; mejor par 152).
 - [x] Modulo `geometry`: 8 puntos normalizado, RANSAC, matriz esencial, pose, quiralidad y triangulacion DLT; con config actual (threshold 3.0 px, 3000 iteraciones): 99 pares evaluados, 59 validos, candidato inicial `img_019-img_020` (gap 1, 47 inliers, 1.109 px, 11.104 deg).
