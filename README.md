@@ -8,7 +8,8 @@ captura.
 
 **Fase 0 y Fase 1 (scripts) completadas. Fase 2/3 en curso:** configuracion con `K`
 aproximada (opcion B), carga de imagenes, detector/descriptor de caracteristicas
-propio y matching con ratio test + verificacion mutua ya implementados en C++.
+propio, matching con ratio test + verificacion mutua y separacion del orquestador
+en `pipeline` ya implementados en C++.
 
 ## Documentación
 
@@ -28,15 +29,18 @@ propio y matching con ratio test + verificacion mutua ya implementados en C++.
 ```bash
 cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
 cmake --build build -j
+ctest --test-dir build --output-on-failure
 ./build/scanner3d
-./build/opencv_smoke
+./build/scanner3d --version
 ```
 
-`opencv_smoke` verifica que OpenCV lee y escribe imágenes correctamente.
+`scanner_tests` prueba `config`, `features` y `matching`; `opencv_smoke` verifica la E/S de imagenes con OpenCV.
 
 ## Estado C++ actual
 
-Configuracion: `config/video_captura.json` (800x600, `fx=fy=600`, `cx=400`, `cy=300`, distorsion 0).
+Configuracion base (`config/video_captura.json`): 800x600, `fx=fy=600`, `cx=400`,
+`cy=300`, `k1=k2=0`, `max_features=1200`, `quality_level=0.003`, `min_distance=10`,
+`descriptor_radius=16`, `max_pair_gap=3`, `match_ratio=0.75`.
 
 ```bash
 ./build/scanner3d --config config/video_captura.json
@@ -58,8 +62,9 @@ python3 -m venv .venv
 .venv/bin/pip install -r requirements.txt
 ```
 
-OpenCV queda limitado a captura y E/S de imágenes; el núcleo de reconstrucción es
-C++ propio + Eigen.
+OpenCV queda limitado a captura, E/S de imagenes, calibracion de camara opcional y
+dibujo de diagnosticos (previews de keypoints y matches). El nucleo de reconstruccion
+es C++ propio + Eigen.
 
 ## Estructura
 
@@ -70,7 +75,7 @@ src/               Implementacion C++
 docs/              Planificacion, protocolo de captura y notas de entorno
 tools/capture/     Scripts Python de apoyo para captura y QC
 tools/analysis/    Scripts Python de validacion y figuras
-tests/             Pruebas y datos sinteticos
+tests/             Pruebas C++ (`test_core.cpp`, `opencv_smoke.cpp`)
 data/              Datasets (ignorado por git)
 out/               Resultados (ignorado por git; conserva .gitkeep)
 ```
@@ -91,7 +96,12 @@ Detalles en [tools/capture/README.md](tools/capture/README.md).
 
 ## Proximos pasos
 
-1. Definir el objeto final.
-2. Capturar manualmente el dataset con el celular y generar evidencia.
-3. Ejecutar `tools/capture/run_phase1.py` y revisar el QC.
-4. Implementar el nucleo de reconstruccion en C++ (Fase 3) y exportar la nube dispersa.
+Dataset de prueba actual: `video_captura` (33 frames). La captura final con el celular
+queda pendiente solo si se requiere otro objeto.
+
+1. Implementar `geometry`: 8 puntos normalizado, RANSAC, matriz esencial, pose y triangulacion.
+2. Agregar pruebas sinteticas de geometria y ampliar `tests/`.
+3. Implementar `sfm` incremental con PnP + RANSAC.
+4. Implementar `bundle adjustment` con Eigen.
+5. Exportar `out/cloud.ply` con color y metricas de reproyeccion.
+6. Visualizar el resultado y cerrar documentacion y reporte.

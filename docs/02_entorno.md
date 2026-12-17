@@ -23,7 +23,7 @@
 ## Decisiones derivadas
 
 1. **Núcleo en C++17 + CMake + Eigen.** Eigen se usa solo para álgebra lineal y optimización.
-2. **OpenCV fuera del núcleo de reconstrucción.** Se enlaza OpenCV 5 (`core`, `imgproc`, `imgcodecs`, `videoio`) solo para captura/E-S de imágenes; el SfM, matching, RANSAC, triangulación y BA son C++ propio + Eigen. No se usa OpenCV para features, matching, calibración ni reconstrucción.
+2. **OpenCV fuera del nucleo de reconstruccion.** Se enlaza OpenCV 5 (`core`, `imgproc`, `imgcodecs`, `videoio`) para captura/E-S de imagenes, calibracion de camara opcional y dibujo de diagnosticos (previews de keypoints y matches). Features, matching, RANSAC, geometria, triangulacion y BA son C++ propio + Eigen. No se usa OpenCV para detectar, describir, emparejar, estimar geometria ni reconstruir.
 3. **Plan base en CPU.** CUDA queda como opcional hasta que exista un driver/GPU funcional.
 4. **Python solo como apoyo** (Pillow, NumPy, matplotlib, ffmpeg/v4l2-ctl) para captura rápida, QC, figuras y datos sintéticos.
 5. **Compilación con `-Wall -Wextra -Wpedantic`** y `Release` por defecto.
@@ -44,6 +44,7 @@ scanner3d/
 |   |-- features.hpp
 |   |-- image_io.hpp
 |   |-- matching.hpp
+|   |-- pipeline.hpp
 |   |-- types.hpp
 |   `-- version.hpp
 |-- src/
@@ -51,6 +52,7 @@ scanner3d/
 |   |-- features.cpp
 |   |-- image_io.cpp
 |   |-- matching.cpp
+|   |-- pipeline.cpp
 |   `-- main.cpp
 |-- docs/
 |   |-- 00_alcance.md
@@ -61,7 +63,8 @@ scanner3d/
 |   `-- analysis/           # scripts Python de validacion y figuras
 |-- tests/
 |   |-- README.md
-|   `-- opencv_smoke.cpp
+|   |-- opencv_smoke.cpp
+|   `-- test_core.cpp
 |-- data/                   # datasets locales (ignorados)
 `-- out/                    # resultados locales (ignorados, conserva .gitkeep)
 ```
@@ -77,9 +80,11 @@ cmake --build build -j
 ## Estado de verificación
 
 - [x] `CMakeLists.txt` configurado con C++17 y Eigen.
-- [x] Binario de prueba `scanner3d` compila y muestra versión + versión de Eigen.
-- [x] Repositorio Git inicializado en `scanner3d/` (sin commits todavía).
-- [x] OpenCV C++ 5.0.0 detectado por CMake y enlazado; objetivo `opencv_smoke` verifica `imwrite`/`imread`.
+- [x] Binario `scanner3d 0.3.1` compila y ejecuta features + matching; imprime camara, parametros, resumenes y salidas.
+- [x] Repositorio local sincronizado con GitHub en `origin/main`.
+- [x] OpenCV C++ 5.0.0 detectado por CMake y enlazado; `opencv_smoke` verifica `imwrite`/`imread`.
+- [x] Orquestador separado en `include/scanner/pipeline.hpp` y `src/pipeline.cpp`; `main.cpp` solo maneja CLI y configuracion.
+- [x] Pruebas basicas en `tests/test_core.cpp`; `ctest --test-dir build --output-on-failure` pasa 2/2.
 - [x] Entorno Python local `.venv/` con `opencv-python-headless 5.1.0`, NumPy, Pillow y matplotlib.
 - [x] Scripts de Fase 1 en `tools/capture/`: organizacion, QC, contact sheet, frames y orquestador.
 - [x] Fase 1 ejecutada con los 33 frames de `video_captura` (QC: 31 ok, 2 low_sharpness).

@@ -57,7 +57,7 @@ mostrar tanto el proceso de captura como el resultado obtenido.
 |---|---|
 | CMake + compilador C++17 | Construcción |
 | Eigen | Matrices, SVD, álgebra lineal y optimización |
-| OpenCV 5 (`core`, `imgproc`, `imgcodecs`, `videoio`) | Solo captura y lectura/escritura de imágenes; calibración de cámara con tablero si se usa |
+| OpenCV 5 (`core`, `imgproc`, `imgcodecs`, `videoio`) | Captura, lectura/escritura de imagenes, calibracion de camara opcional y dibujo de diagnosticos (previews) |
 | OpenMP (opcional) | Paralelizar bucles de matching/características |
 | CUDA (opcional) | Solo kernels propios si el tiempo y el hardware lo permiten |
 
@@ -65,7 +65,7 @@ mostrar tanto el proceso de captura como el resultado obtenido.
 |---|---|
 | COLMAP / pycolmap | Hace todo el SfM y la reconstrucción dense |
 | Open3D | Hace limpieza, normales y malla |
-| OpenCV para reconstrucción | Detección/matching/geometría/SfM delegados (sí se permite para captura/E-S y calibración de cámara) |
+| OpenCV para reconstruccion | Deteccion/matching/geometria/SfM delegados (solo se permite para captura, E-S, calibracion y dibujo de diagnosticos) |
 | scipy.optimize, trimesh, etc. | Núcleo fuera de C++ |
 
 Python queda permitido como **herramienta de apoyo** para análisis, gráficas, captura rápida y generación de datos de prueba, siempre que el flujo final no dependa de él.
@@ -88,7 +88,7 @@ Python queda permitido como **herramienta de apoyo** para análisis, gráficas, 
 | 0 | Alcance, protocolo de captura, entorno y repositorio | Completada (decisiones confirmadas) |
 | 1 | Captura y gestion de datos | Scripts listos; captura pendiente |
 | 2 | Preparacion de imagenes y calibracion | En curso: opcion B fijada; config y carga de imagenes listas |
-| 3 | Nucleo de reconstruccion en C++ | En curso: features y matching implementados; sigue geometria |
+| 3 | Nucleo de reconstruccion en C++ | En curso: features, matching y pipeline separados; sigue geometria |
 | 4 | Exportación, visualización y métricas | Pendiente |
 | 5 | Validación, documentación y demo | Pendiente |
 

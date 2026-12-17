@@ -25,7 +25,7 @@ int main(int argc, char** argv) {
 
   const cv::Vec3b corner = loaded.at<cv::Vec3b>(0, 0);
   if (corner[0] != 1 || corner[1] != 2 || corner[2] != 3) {
-    std::cerr << "El píxel leído no coincide con el escrito\n";
+    std::cerr << "El pixel leido no coincide con el escrito\n";
     return 1;
   }
 
