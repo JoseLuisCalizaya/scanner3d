@@ -9,6 +9,7 @@
 
 #include "scanner/image_io.hpp"
 #include "scanner/stage_bundle_adjustment.hpp"
+#include "scanner/stage_export.hpp"
 #include "scanner/stage_features.hpp"
 #include "scanner/stage_geometry.hpp"
 #include "scanner/stage_matching.hpp"
@@ -63,6 +64,12 @@ void run_pipeline(const Config& config) {
       images,
       feature_result.feature_sets,
       sfm_result.reconstruction,
+      output_dir);
+  const ExportStageResult export_result = run_export_stage(
+      config,
+      images,
+      feature_result.feature_sets,
+      ba_result,
       output_dir);
 
   const double total_wall_ms = std::chrono::duration<double, std::milli>(
@@ -127,6 +134,11 @@ void run_pipeline(const Config& config) {
             << ba_result.final_mean_reprojection_error_px << " px\n";
   std::cout << "  tiempo ba: " << std::fixed << std::setprecision(1) << ba_result.elapsed_ms
             << " ms\n";
+  std::cout << "\nResumen exportacion:\n";
+  std::cout << "  puntos exportados: " << export_result.points_exported << '\n';
+  std::cout << "  puntos con color: " << export_result.points_colored << '\n';
+  std::cout << "  tiempo export: " << std::fixed << std::setprecision(1)
+            << export_result.elapsed_ms << " ms\n";
   std::cout << "\nSalidas:\n";
   std::cout << "  features: " << (output_dir / "features_stats.csv").string() << '\n';
   std::cout << "  keypoints: " << (output_dir / "previews").string() << '\n';
@@ -139,6 +151,8 @@ void run_pipeline(const Config& config) {
   std::cout << "  ba historial: " << (output_dir / "ba_history.csv").string() << '\n';
   std::cout << "  ba camaras: " << (output_dir / "ba_cameras.csv").string() << '\n';
   std::cout << "  resumen ba: " << (output_dir / "ba_summary.json").string() << '\n';
+  std::cout << "  nube: " << (output_dir / "cloud.ply").string() << '\n';
+  std::cout << "  metricas: " << (output_dir / "metrics.json").string() << '\n';
   std::cout << "  tiempo total: " << total_wall_ms << " ms\n";
 }
 

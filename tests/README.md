@@ -20,6 +20,8 @@ Pruebas C++ del proyecto usando `ctest`.
 - `test_bundle_adjustment.cpp` -> objetivo `scanner_bundle_adjustment_tests`:
   - BA con poses y puntos perturbados;
   - reduccion de error, camara fija respetada y reproyeccion baja.
+- `test_ply_io.cpp` -> objetivo `scanner_ply_tests`:
+  - cabecera PLY, numero de vertices, coordenadas y colores RGB.
 - `opencv_smoke.cpp` -> objetivo `opencv_smoke`:
   - verifica `imwrite`/`imread` de OpenCV.
 
@@ -33,4 +35,4 @@ ctest --test-dir build --output-on-failure
 
 ## Pendiente
 
-- Pruebas de exportacion `.ply` y metricas finales.
+- Pruebas de visualizacion/reporte final y regresion con el dataset real.

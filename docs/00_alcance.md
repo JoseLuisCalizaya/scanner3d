@@ -89,7 +89,7 @@ Python queda permitido como **herramienta de apoyo** para análisis, gráficas, 
 | 1 | Captura y gestion de datos | Scripts listos; captura pendiente |
 | 2 | Preparacion de imagenes y calibracion | En curso: opcion B fijada; config y carga de imagenes listas |
 | 3 | Nucleo de reconstruccion en C++ | En curso: features, matching, geometria, sfm, bundle adjustment y pipeline separados; sigue exportacion |
-| 4 | Exportacion, visualizacion y metricas | Pendiente: exportar `cloud.ply` y visualizar |
+| 4 | Exportacion, visualizacion y metricas | En curso: `cloud.ply` y `metrics.json` exportados; sigue visualizacion y reporte |
 | 5 | Validación, documentación y demo | Pendiente |
 
 ## Decisiones confirmadas

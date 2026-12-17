@@ -47,8 +47,10 @@ scanner3d/
 |   |-- image_io.hpp
 |   |-- matching.hpp
 |   |-- pipeline.hpp
+|   |-- ply_io.hpp
 |   |-- sfm.hpp
 |   |-- stage_bundle_adjustment.hpp
+|   |-- stage_export.hpp
 |   |-- stage_features.hpp
 |   |-- stage_geometry.hpp
 |   |-- stage_matching.hpp
@@ -63,8 +65,10 @@ scanner3d/
 |   |-- image_io.cpp
 |   |-- matching.cpp
 |   |-- pipeline.cpp
+|   |-- ply_io.cpp
 |   |-- sfm.cpp
 |   |-- stage_bundle_adjustment.cpp
+|   |-- stage_export.cpp
 |   |-- stage_features.cpp
 |   |-- stage_geometry.cpp
 |   |-- stage_matching.cpp
@@ -83,6 +87,7 @@ scanner3d/
 |   |-- test_bundle_adjustment.cpp
 |   |-- test_core.cpp
 |   |-- test_geometry.cpp
+|   |-- test_ply_io.cpp
 |   `-- test_sfm.cpp
 |-- data/                   # datasets locales (ignorados)
 `-- out/                    # resultados locales (ignorados, conserva .gitkeep)
@@ -99,12 +104,12 @@ cmake --build build -j
 ## Estado de verificación
 
 - [x] `CMakeLists.txt` configurado con C++17 y Eigen.
-- [x] Binario `scanner3d 0.6.0` compila y ejecuta features + matching + geometry + SFM incremental + bundle adjustment; imprime camara, parametros, resumenes y salidas.
+- [x] Binario `scanner3d 0.7.0` compila y ejecuta features + matching + geometry + SFM incremental + bundle adjustment + exportacion; imprime camara, parametros, resumenes y salidas.
 - [x] Repositorio local sincronizado con GitHub en `origin/main`.
 - [x] OpenCV C++ 5.0.0 detectado por CMake y enlazado; `opencv_smoke` verifica `imwrite`/`imread`.
 - [x] Orquestador separado en `include/scanner/pipeline.hpp` y `src/pipeline.cpp`; `main.cpp` solo maneja CLI y configuracion.
 - [x] Etapas separadas en `stage_features.*`, `stage_matching.*`, `stage_geometry.*`, `stage_sfm.*` y `stage_bundle_adjustment.*`.
-- [x] Pruebas basicas en `tests/test_core.cpp`, `tests/test_geometry.cpp`, `tests/test_sfm.cpp` y `tests/test_bundle_adjustment.cpp`; `ctest --test-dir build --output-on-failure` pasa 5/5.
+- [x] Pruebas basicas en `tests/test_core.cpp`, `tests/test_geometry.cpp`, `tests/test_sfm.cpp`, `tests/test_bundle_adjustment.cpp` y `tests/test_ply_io.cpp`; `ctest --test-dir build --output-on-failure` pasa 6/6.
 - [x] Entorno Python local `.venv/` con `opencv-python-headless 5.1.0`, NumPy, Pillow y matplotlib.
 - [x] Scripts de Fase 1 en `tools/capture/`: organizacion, QC, contact sheet, frames y orquestador.
 - [x] Fase 1 ejecutada con los 33 frames de `video_captura` (QC: 31 ok, 2 low_sharpness).
@@ -118,4 +123,6 @@ cmake --build build -j
 - [x] Modulo `bundle adjustment` con Eigen: Huber + Levenberg-Marquardt + complemento de Schur; camara fija `img_019.jpg`.
 - [x] Resultado BA real: 14 iteraciones, convergido, 26/33 imagenes y 1019 puntos conservados; error medio 1.124 -> 0.528 px, mediana 0.396 px, maximo 6.526 px.
 - [x] Resultados BA deterministas verificados en dos ejecuciones (`ba_summary.json`, `ba_history.csv`, `ba_cameras.csv`).
-- [ ] Exportacion `cloud.ply`, metricas finales y visualizacion.
+- [x] Modulo `ply_io` + `stage_export`: exporta `cloud.ply` ASCII con 1019 puntos y 1019 colores, y `metrics.json` con metricas finales y configuracion.
+- [x] Prueba `scanner_ply_tests`: valida cabecera, coordenadas, colores y numero de vertices del PLY.
+- [ ] Visualizacion final de la nube/trayectoria y cierre de reporte/demo.
