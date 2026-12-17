@@ -151,6 +151,7 @@ void run_pipeline(const Config& config) {
   std::cout << "  ba historial: " << (output_dir / "ba_history.csv").string() << '\n';
   std::cout << "  ba camaras: " << (output_dir / "ba_cameras.csv").string() << '\n';
   std::cout << "  ba poses: " << (output_dir / "ba_poses.csv").string() << '\n';
+  std::cout << "  ba observaciones: " << (output_dir / "ba_observations.csv").string() << '\n';
   std::cout << "  resumen ba: " << (output_dir / "ba_summary.json").string() << '\n';
   std::cout << "  nube: " << (output_dir / "cloud.ply").string() << '\n';
   std::cout << "  metricas: " << (output_dir / "metrics.json").string() << '\n';

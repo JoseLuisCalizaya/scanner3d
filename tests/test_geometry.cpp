@@ -136,6 +136,42 @@ void test_triangulation() {
   check((reconstructed - point).norm() < 1.0e-6, "triangulacion DLT recupera punto 3D");
 }
 
+void test_two_view_geometry_with_distortion() {
+  const Scene scene = make_scene();
+  scanner::CameraIntrinsics camera;
+  camera.fx = 640.0;
+  camera.fy = 635.0;
+  camera.cx = 405.0;
+  camera.cy = 295.0;
+  camera.k1 = -0.12;
+  camera.k2 = 0.03;
+  camera.k3 = -0.005;
+  camera.p1 = 0.001;
+  camera.p2 = -0.0005;
+
+  std::vector<scanner::Point2D> pixels1;
+  std::vector<scanner::Point2D> pixels2;
+  for (const Eigen::Vector3d& point : scene.points3d) {
+    const Eigen::Vector3d point2 = scene.R * point + scene.t;
+    const Eigen::Vector2d n1(point.x() / point.z(), point.y() / point.z());
+    const Eigen::Vector2d n2(point2.x() / point2.z(), point2.y() / point2.z());
+    const Eigen::Vector2d p1 = scanner::normalized_to_pixel(n1, camera);
+    const Eigen::Vector2d p2 = scanner::normalized_to_pixel(n2, camera);
+    pixels1.push_back({p1.x(), p1.y()});
+    pixels2.push_back({p2.x(), p2.y()});
+  }
+
+  const scanner::TwoViewResult result = scanner::estimate_two_view_geometry(
+      pixels1, pixels2, camera, 2.0, 600, 0.999, 13u);
+  check(result.valid, "geometria de dos vistas valida con distorsion");
+  check(result.inlier_indices.size() >= pixels1.size() - 2,
+        "geometria con distorsion conserva inliers");
+  check((result.R - scene.R).norm() < 1.0e-4,
+        "geometria con distorsion recupera rotacion");
+  check(result.mean_reprojection_error_px < 0.05,
+        "geometria con distorsion tiene reproyeccion baja");
+}
+
 void test_two_view_geometry() {
   const Scene scene = make_scene();
   std::vector<Eigen::Vector2d> normalized1;
@@ -186,6 +222,7 @@ int main() {
     test_distortion_roundtrip();
     test_eight_point();
     test_triangulation();
+    test_two_view_geometry_with_distortion();
     test_two_view_geometry();
     test_ransac_outliers();
   } catch (const std::exception& error) {

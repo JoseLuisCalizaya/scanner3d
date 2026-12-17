@@ -61,6 +61,25 @@ Despues, reconstruir y regenerar figuras:
 ./.venv/bin/python tools/analysis/visualize_result.py --capture-dir out/video_captura
 ```
 
+## 5. Autocalibracion aproximada sin tablero (solo experimento)
+
+Mientras no existan fotos reales del tablero, se puede estimar una calibracion aproximada a
+partir de la reconstruccion del primer test:
+
+```bash
+./.venv/bin/python tools/calibration/self_calibrate.py \
+  --capture-dir out/video_captura \
+  --config config/video_captura.json \
+  --optimize fx,fy,k1,k2 \
+  --output calibration/camera_calibration_guess.json
+```
+
+- Usa `ba_observations.csv`, `ba_poses.csv` y `cloud.ply`.
+- Optimiza conjuntamente poses, puntos e intrinsicos/distorsion seleccionados con Levenberg-Marquardt y Schur.
+- Salida en JSON compatible con `calibration_file`.
+- Los resultados de este intento estan documentados en `calibration/README.md`.
+- No reemplaza un tablero: en el primer test la estimacion resulto ambigua y no se aplico a la configuracion.
+
 ## Notas
 
 - Las fotos de calibracion deben tomarse con la misma configuracion de camara que el video/fotos del escaneo.

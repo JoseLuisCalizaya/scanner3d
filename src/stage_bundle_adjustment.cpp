@@ -117,6 +117,34 @@ BundleAdjustmentStageResult run_bundle_adjustment_stage(
     poses << '\n';
   }
 
+  const fs::path observations_path = output_dir / "ba_observations.csv";
+  std::ofstream observations_file(observations_path);
+  if (!observations_file) {
+    throw std::runtime_error("no se pudo escribir: " + observations_path.string());
+  }
+  observations_file << "point_id,image,feature,u,v\n";
+  observations_file << std::fixed << std::setprecision(6);
+  for (std::size_t point_index = 0; point_index < ba.reconstruction.points.size(); ++point_index) {
+    for (const Observation& observation :
+         ba.reconstruction.points[point_index].observations) {
+      if (observation.image < 0 || observation.image >= static_cast<int>(images.size()) ||
+          observation.feature < 0 ||
+          static_cast<std::size_t>(observation.feature) >=
+              feature_sets[static_cast<std::size_t>(observation.image)].keypoints.size()) {
+        continue;
+      }
+      const Keypoint& keypoint =
+          feature_sets[static_cast<std::size_t>(observation.image)]
+              .keypoints[static_cast<std::size_t>(observation.feature)];
+      observations_file << point_index << ','
+                        << fs::path(images[static_cast<std::size_t>(observation.image)])
+                               .filename()
+                               .string()
+                        << ',' << observation.feature << ',' << keypoint.x << ','
+                        << keypoint.y << '\n';
+    }
+  }
+
   const int fixed_image = options.fixed_image >= 0
                               ? options.fixed_image
                               : (sfm_result.registered_order.empty()

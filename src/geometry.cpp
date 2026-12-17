@@ -307,6 +307,8 @@ TwoViewResult estimate_two_view_geometry(
 
   std::vector<Eigen::Vector2d> pixel1(static_cast<std::size_t>(count));
   std::vector<Eigen::Vector2d> pixel2(static_cast<std::size_t>(count));
+  std::vector<Eigen::Vector2d> epipolar1(static_cast<std::size_t>(count));
+  std::vector<Eigen::Vector2d> epipolar2(static_cast<std::size_t>(count));
   std::vector<Eigen::Vector2d> normalized1(static_cast<std::size_t>(count));
   std::vector<Eigen::Vector2d> normalized2(static_cast<std::size_t>(count));
   for (int i = 0; i < count; ++i) {
@@ -315,6 +317,12 @@ TwoViewResult estimate_two_view_geometry(
     pixel2[index] = Eigen::Vector2d(points2_pixels[index].x, points2_pixels[index].y);
     normalized1[index] = pixel_to_normalized(points1_pixels[index], camera);
     normalized2[index] = pixel_to_normalized(points2_pixels[index], camera);
+    epipolar1[index] = Eigen::Vector2d(
+        camera.fx * normalized1[index].x() + camera.cx,
+        camera.fy * normalized1[index].y() + camera.cy);
+    epipolar2[index] = Eigen::Vector2d(
+        camera.fx * normalized2[index].x() + camera.cx,
+        camera.fy * normalized2[index].y() + camera.cy);
   }
 
   std::mt19937 rng(seed);
@@ -349,7 +357,7 @@ TwoViewResult estimate_two_view_geometry(
     inliers.reserve(static_cast<std::size_t>(count));
     for (int i = 0; i < count; ++i) {
       const std::size_t index = static_cast<std::size_t>(i);
-      if (sampson_error_px(F, pixel1[index], pixel2[index]) <= threshold_px) {
+      if (sampson_error_px(F, epipolar1[index], epipolar2[index]) <= threshold_px) {
         inliers.push_back(i);
       }
     }
@@ -401,7 +409,7 @@ TwoViewResult estimate_two_view_geometry(
       refined_inliers.reserve(static_cast<std::size_t>(count));
       for (int i = 0; i < count; ++i) {
         const std::size_t index = static_cast<std::size_t>(i);
-        if (sampson_error_px(refined_F, pixel1[index], pixel2[index]) <= threshold_px) {
+        if (sampson_error_px(refined_F, epipolar1[index], epipolar2[index]) <= threshold_px) {
           refined_inliers.push_back(i);
         }
       }

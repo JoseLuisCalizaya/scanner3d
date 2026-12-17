@@ -71,6 +71,7 @@ Genera en `out/video_captura/`:
 - `ba_history.csv`: costo y error medio por iteracion de bundle adjustment.
 - `ba_cameras.csv`: centros de camara refinados y observaciones por imagen.
 - `ba_poses.csv`: pose completa `R` y `t` por imagen registrada, usada para proyectar la nube.
+- `ba_observations.csv`: observaciones `point_id,image,feature,u,v` para analisis y autocalibracion.
 - `ba_summary.json`: resumen de BA (error inicial/final, mediana, maximo y opciones).
 - `cloud.ply`: nube de puntos 3D coloreada (ASCII PLY) con 1019 puntos.
 - `metrics.json`: resumen final con imagenes, puntos, errores de BA y configuracion.
@@ -107,6 +108,11 @@ Luego editar `config/video_captura.json`:
 
 y volver a ejecutar el pipeline y las figuras. Detalles en [tools/calibration/README.md](tools/calibration/README.md). Aun no se ha aplicado una calibracion fisica porque faltan las fotos reales del tablero.
 
+Se probo tambien `tools/calibration/self_calibrate.py` sobre la reconstruccion del primer test para
+estimar una calibracion aproximada sin tablero. El resultado fue ambiguo (focal estimado entre 600 y
+650 segun parametros) y al aplicarlo cae la cobertura de imagenes; por eso no se activo y la
+configuracion sigue con la opcion B. Detalles en [calibration/README.md](calibration/README.md).
+
 ## Entorno Python de apoyo (opcional)
 
 ```bash
@@ -127,7 +133,8 @@ src/               Implementacion C++ (algoritmos, stage_* y pipeline)
 docs/              Planificacion, protocolo de captura y notas de entorno
 tools/capture/     Scripts Python de apoyo para captura y QC
 tools/analysis/    Scripts Python de validacion y figuras
-tools/calibration/ Scripts Python para tablero, calibracion de camara y JSON de intrinsicos
+tools/calibration/ Scripts Python para tablero, calibracion de camara y autocalibracion aproximada
+calibration/       Notas de calibracion y JSON de calibracion (cuando exista tablero real)
 tests/             Pruebas C++ (`test_core.cpp`, `test_geometry.cpp`, `test_sfm.cpp`, `test_bundle_adjustment.cpp`, `test_ply_io.cpp`, `opencv_smoke.cpp`)
 data/              Datasets (ignorado por git)
 out/               Resultados (ignorado por git; conserva .gitkeep)
