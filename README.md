@@ -7,8 +7,8 @@ captura.
 ## Estado
 
 **Fase 0 y Fase 1 (scripts) completadas. Fase 2/3 en curso:** configuracion con `K`
-aproximada (opcion B), carga de imagenes y detector/descriptor de caracteristicas
-propio ya implementados en C++.
+aproximada (opcion B), carga de imagenes, detector/descriptor de caracteristicas
+propio y matching con ratio test + verificacion mutua ya implementados en C++.
 
 ## Documentación
 
@@ -46,6 +46,8 @@ Genera en `out/video_captura/`:
 
 - `features_stats.csv`: keypoints y tiempo por imagen.
 - `previews/keypoints_*.png`: imagen con keypoints y orientacion dominante.
+- `matches_stats.csv`: matches por par de imagenes y separacion circular (`gap`).
+- `matches/*.png`: vistas de matches para pares que incluyen `img_000`.
 
 Opciones: `--images`, `--out`, `--max-features`, `--version`, `--help`.
 

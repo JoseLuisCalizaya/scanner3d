@@ -12,5 +12,7 @@
   "max_features": 1200,
   "quality_level": 0.003,
   "min_distance": 10,
-  "descriptor_radius": 16
+  "descriptor_radius": 16,
+  "max_pair_gap": 3,
+  "match_ratio": 0.75
 }

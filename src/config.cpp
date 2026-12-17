@@ -238,6 +238,8 @@ Config load_config(const std::string& path) {
   config.quality_level = number_or(values, "quality_level", config.quality_level);
   config.min_distance = int_or(values, "min_distance", config.min_distance);
   config.descriptor_radius = int_or(values, "descriptor_radius", config.descriptor_radius);
+  config.max_pair_gap = int_or(values, "max_pair_gap", config.max_pair_gap);
+  config.match_ratio = number_or(values, "match_ratio", config.match_ratio);
 
   if (config.image_width <= 0 || config.image_height <= 0) {
     throw std::runtime_error("config: dimensiones de imagen invalidas");
@@ -256,6 +258,12 @@ Config load_config(const std::string& path) {
   }
   if (config.descriptor_radius < 8) {
     throw std::runtime_error("config: descriptor_radius debe ser >= 8");
+  }
+  if (config.max_pair_gap < 1) {
+    throw std::runtime_error("config: max_pair_gap debe ser >= 1");
+  }
+  if (!(config.match_ratio > 0.0 && config.match_ratio < 1.0)) {
+    throw std::runtime_error("config: match_ratio debe estar entre 0 y 1");
   }
   return config;
 }

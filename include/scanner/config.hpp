@@ -19,6 +19,8 @@ struct Config {
   double quality_level = 0.01;
   int min_distance = 10;
   int descriptor_radius = 16;
+  int max_pair_gap = 3;
+  double match_ratio = 0.75;
 };
 
 Config load_config(const std::string& path);

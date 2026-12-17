@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.20)
-project(scanner3d VERSION 0.2.0 LANGUAGES CXX)
+project(scanner3d VERSION 0.3.0 LANGUAGES CXX)
 
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -20,6 +20,7 @@ add_library(scanner_core STATIC
   src/config.cpp
   src/image_io.cpp
   src/features.cpp
+  src/matching.cpp
 )
 target_include_directories(scanner_core PUBLIC include PRIVATE ${OpenCV_INCLUDE_DIRS})
 target_link_libraries(scanner_core PUBLIC Eigen3::Eigen ${OpenCV_LIBS})

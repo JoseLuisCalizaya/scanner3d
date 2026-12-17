@@ -43,12 +43,14 @@ scanner3d/
 |   |-- config.hpp
 |   |-- features.hpp
 |   |-- image_io.hpp
+|   |-- matching.hpp
 |   |-- types.hpp
 |   `-- version.hpp
 |-- src/
 |   |-- config.cpp
 |   |-- features.cpp
 |   |-- image_io.cpp
+|   |-- matching.cpp
 |   `-- main.cpp
 |-- docs/
 |   |-- 00_alcance.md
@@ -83,4 +85,5 @@ cmake --build build -j
 - [x] Fase 1 ejecutada con los 33 frames de `video_captura` (QC: 31 ok, 2 low_sharpness).
 - [x] Config `config/video_captura.json` con `K` aproximada (opcion B: fx=fy=600, cx=400, cy=300).
 - [x] Modulos C++ `config`, `image_io` y `features` compilando; 14,656 keypoints en 33 frames.
-- [ ] Modulo `matching` y verificacion geometrica.
+- [x] Modulo `matching`: ratio test 0.75, verificacion mutua, 99 pares con gap 1..3, 4,495 matches (promedio 45.4; mejor par 152).
+- [ ] Modulo `geometry`: 8 puntos normalizado, RANSAC, matriz esencial, pose y triangulacion.

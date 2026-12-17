@@ -88,7 +88,7 @@ Python queda permitido como **herramienta de apoyo** para análisis, gráficas, 
 | 0 | Alcance, protocolo de captura, entorno y repositorio | Completada (decisiones confirmadas) |
 | 1 | Captura y gestion de datos | Scripts listos; captura pendiente |
 | 2 | Preparacion de imagenes y calibracion | En curso: opcion B fijada; config y carga de imagenes listas |
-| 3 | Nucleo de reconstruccion en C++ | En curso: features propio implementado; sigue matching |
+| 3 | Nucleo de reconstruccion en C++ | En curso: features y matching implementados; sigue geometria |
 | 4 | Exportación, visualización y métricas | Pendiente |
 | 5 | Validación, documentación y demo | Pendiente |
 
