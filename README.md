@@ -112,13 +112,29 @@ Salida en `data/captures/<objeto>/`: `raw/`, `metadata.csv`, `qc_report.csv`,
 `qc_summary.json`, `contact_sheet.png`, `video/`, `frames/` y `evidence/`.
 Detalles en [tools/capture/README.md](tools/capture/README.md).
 
+## Validacion actual
+
+`tools/analysis/visualize_result.py` genera en `out/video_captura/figures/`:
+
+- `cloud_preview.png`: nube coloreada, vista completa y zoom robusto.
+- `camera_trajectory.png`: centros de camara antes y despues de BA.
+- `ba_history.png`: costo y error por iteracion.
+- `validation_summary.json`: resumen de validacion de la nube.
+
+Resultado de la validacion:
+
+- 1019 vertices declarados y 1019 leidos del PLY; 1019 colores validos.
+- 85 posibles outliers por distancia al vecino mas cercano (8.34 %).
+- No conviene filtrar los 85 en bloque: quedarian 934 puntos, por debajo de 1000.
+- Si se limpia solo el extremo (`nn > 3.0`), se quitan 12 puntos y quedan 1007.
+- La trayectoria de camaras despues de BA es mucho mas coherente que antes de BA.
+
 ## Proximos pasos
 
 Dataset de prueba actual: `video_captura` (33 frames). La captura final con el celular
 queda pendiente solo si se requiere otro objeto.
 
-1. Visualizar `cloud.ply` y la trayectoria de camaras; revisar outliers visibles.
-2. Revisar el error maximo de BA (6.526 px) y decidir si requiere filtrado o documentarlo como limitacion.
-3. Cerrar documentacion, reporte y demo con captura + resultado.
-4. Opcional: calibracion real con tablero para sustituir la `K` aproximada.
-5. Opcional: revisar cobertura de imagenes faltantes si se requiere una nube mas densa.
+1. Decidir si se documentan los 85 posibles outliers o si se aplica solo el filtro extremo `nn > 3.0`.
+2. Cerrar documentacion, reporte y demo con captura + resultado.
+3. Opcional: calibracion real con tablero para sustituir la `K` aproximada.
+4. Opcional: revisar cobertura de imagenes faltantes si se requiere una nube mas densa.

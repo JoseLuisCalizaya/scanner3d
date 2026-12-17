@@ -125,4 +125,7 @@ cmake --build build -j
 - [x] Resultados BA deterministas verificados en dos ejecuciones (`ba_summary.json`, `ba_history.csv`, `ba_cameras.csv`).
 - [x] Modulo `ply_io` + `stage_export`: exporta `cloud.ply` ASCII con 1019 puntos y 1019 colores, y `metrics.json` con metricas finales y configuracion.
 - [x] Prueba `scanner_ply_tests`: valida cabecera, coordenadas, colores y numero de vertices del PLY.
-- [ ] Visualizacion final de la nube/trayectoria y cierre de reporte/demo.
+- [x] Visualizacion y validacion con `tools/analysis/visualize_result.py`: `cloud_preview.png`, `camera_trajectory.png`, `ba_history.png` y `validation_summary.json` en `out/video_captura/figures/`.
+- [x] Validacion de nube: 1019/1019 vertices consistentes, 1019 colores; 85 posibles outliers por vecino mas cercano (8.34 %); filtro extremo `nn > 3.0` quitaria 12 y dejaria 1007.
+- [x] Trayectoria de camaras despues de BA visualmente mas coherente que antes de BA.
+- [ ] Decision final sobre outliers (documentar o filtro extremo) y cierre de reporte/demo.
