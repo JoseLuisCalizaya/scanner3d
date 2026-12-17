@@ -119,6 +119,7 @@ Detalles en [tools/capture/README.md](tools/capture/README.md).
 `tools/analysis/visualize_result.py` genera en `out/video_captura/figures/`:
 
 - `cloud_preview.png`: nube coloreada, vista completa y zoom robusto.
+- `cloud_demo.png`: demo limpia con fondo oscuro y vistas enfocadas; para la grafica oculta 12 outliers extremos (`nn > 3.0`, quedan 1007 visibles) sin modificar `cloud.ply`.
 - `camera_trajectory.png`: centros de camara antes y despues de BA.
 - `ba_history.png`: costo y error por iteracion.
 - `validation_summary.json`: resumen de validacion de la nube.

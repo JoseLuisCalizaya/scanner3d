@@ -134,6 +134,56 @@ def plot_cloud(xyz, colors, metrics, output_path):
     plt.close(fig)
 
 
+def plot_cloud_demo(xyz, colors, nn_distances, threshold, output_path):
+    visible_mask = nn_distances <= threshold
+    visible_xyz = xyz[visible_mask]
+    visible_colors = colors[visible_mask]
+    hidden_count = int(len(xyz) - len(visible_xyz))
+    if len(visible_xyz) == 0:
+        raise ValueError("no hay puntos visibles para la demo")
+
+    low = np.percentile(visible_xyz, 5.0, axis=0)
+    high = np.percentile(visible_xyz, 95.0, axis=0)
+    span = np.maximum(high - low, 1.0e-6)
+    limits = (low - 0.06 * span, high + 0.06 * span)
+
+    views = [
+        ("Vista principal", 18, -60),
+        ("Vista posterior", 18, 120),
+        ("Vista superior", 70, -90),
+        ("Vista lateral", 5, -100),
+    ]
+    background = "#0b0e14"
+    fig = plt.figure(figsize=(12, 10), facecolor=background)
+    point_size = 24 if len(visible_xyz) > 800 else 32
+    for index, (title, elev, azim) in enumerate(views, start=1):
+        ax = fig.add_subplot(2, 2, index, projection="3d", facecolor=background)
+        ax.scatter(
+            visible_xyz[:, 0],
+            visible_xyz[:, 1],
+            visible_xyz[:, 2],
+            c=visible_colors,
+            s=point_size,
+            depthshade=False,
+            linewidths=0,
+            alpha=0.95,
+        )
+        setup_3d_axes(ax, limits, "", elev, azim)
+        ax.set_axis_off()
+        ax.set_title(title, color="#e6edf3", fontsize=12, pad=-8)
+    fig.suptitle(
+        "scanner3d | nube coloreada | demo visual\n"
+        f"{len(visible_xyz)} puntos | {hidden_count} outliers extremos ocultos para la grafica "
+        f"(nn > {threshold:.1f}) | vistas enfocadas",
+        color="#f0f6fc",
+        fontsize=14,
+    )
+    fig.tight_layout(rect=(0, 0, 1, 0.93))
+    fig.savefig(output_path, dpi=170, facecolor=background, bbox_inches="tight")
+    plt.close(fig)
+    return len(visible_xyz), hidden_count
+
+
 def read_csv_rows(path):
     if not Path(path).is_file():
         return []
@@ -290,6 +340,12 @@ def main():
     parser = argparse.ArgumentParser(description="Genera figuras y resumen de validacion")
     parser.add_argument("--capture-dir", default=str(DEFAULT_CAPTURE_DIR))
     parser.add_argument("--out-dir", default=None)
+    parser.add_argument(
+        "--demo-threshold",
+        type=float,
+        default=3.0,
+        help="distancia al vecino mas cercano para ocultar outliers solo en la figura de demo",
+    )
     args = parser.parse_args()
 
     capture_dir = Path(args.capture_dir).expanduser().resolve()
@@ -312,9 +368,14 @@ def main():
     summary = analyze_cloud(xyz, declared, metrics)
 
     cloud_path = out_dir / "cloud_preview.png"
+    demo_path = out_dir / "cloud_demo.png"
     trajectory_path = out_dir / "camera_trajectory.png"
     history_path = out_dir / "ba_history.png"
 
+    nn_distances = nearest_neighbor_distances(xyz)
+    demo_visible, demo_hidden = plot_cloud_demo(
+        xyz, colors, nn_distances, args.demo_threshold, demo_path
+    )
     plot_cloud(xyz, colors, metrics, cloud_path)
     plot_camera_trajectory(
         read_csv_rows(capture_dir / "sfm_stats.csv"),
@@ -339,6 +400,10 @@ def main():
         f"({100.0 * summary['outlier_fraction']:.2f}%)"
     )
     print(f"figura nube: {cloud_path}")
+    print(
+        f"figura demo: {demo_path} | visibles={demo_visible} | ocultos={demo_hidden} "
+        f"(nn > {args.demo_threshold:.1f}, solo visualizacion)"
+    )
     print(f"figura trayectoria: {trajectory_path}")
     print(f"figura historial BA: {history_path}")
     print(f"resumen validacion: {summary_path}")
