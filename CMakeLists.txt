@@ -22,6 +22,9 @@ add_library(scanner_core STATIC
   src/features.cpp
   src/matching.cpp
   src/geometry.cpp
+  src/stage_features.cpp
+  src/stage_matching.cpp
+  src/stage_geometry.cpp
   src/pipeline.cpp
 )
 target_include_directories(scanner_core PUBLIC include PRIVATE ${OpenCV_INCLUDE_DIRS})

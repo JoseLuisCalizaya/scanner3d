@@ -9,7 +9,8 @@ captura.
 **Fase 0 y Fase 1 (scripts) completadas. Fase 2/3 en curso:** configuracion con `K`
 aproximada (opcion B), carga de imagenes, features propios, matching con ratio test +
 verificacion mutua, geometria de dos vistas (8 puntos, RANSAC, matriz esencial, pose,
-triangulacion DLT) y `pipeline` separado ya implementados en C++.
+triangulacion DLT) y orquestador `pipeline` separado en archivos `stage_*` ya
+implementados en C++.
 
 ## Documentación
 
@@ -75,8 +76,8 @@ es C++ propio + Eigen.
 
 ```text
 config/            Configuracion por dataset (video_captura.json)
-include/scanner/   Cabeceras C++
-src/               Implementacion C++
+include/scanner/   Cabeceras C++ (algoritmos y cabeceras stage_*)
+src/               Implementacion C++ (algoritmos, stage_* y pipeline)
 docs/              Planificacion, protocolo de captura y notas de entorno
 tools/capture/     Scripts Python de apoyo para captura y QC
 tools/analysis/    Scripts Python de validacion y figuras

@@ -46,6 +46,9 @@ scanner3d/
 |   |-- image_io.hpp
 |   |-- matching.hpp
 |   |-- pipeline.hpp
+|   |-- stage_features.hpp
+|   |-- stage_geometry.hpp
+|   |-- stage_matching.hpp
 |   |-- types.hpp
 |   `-- version.hpp
 |-- src/
@@ -55,6 +58,9 @@ scanner3d/
 |   |-- image_io.cpp
 |   |-- matching.cpp
 |   |-- pipeline.cpp
+|   |-- stage_features.cpp
+|   |-- stage_geometry.cpp
+|   |-- stage_matching.cpp
 |   `-- main.cpp
 |-- docs/
 |   |-- 00_alcance.md
@@ -87,6 +93,7 @@ cmake --build build -j
 - [x] Repositorio local sincronizado con GitHub en `origin/main`.
 - [x] OpenCV C++ 5.0.0 detectado por CMake y enlazado; `opencv_smoke` verifica `imwrite`/`imread`.
 - [x] Orquestador separado en `include/scanner/pipeline.hpp` y `src/pipeline.cpp`; `main.cpp` solo maneja CLI y configuracion.
+- [x] Etapas separadas en `stage_features.*`, `stage_matching.*` y `stage_geometry.*`; mismo resultado verificado contra la version anterior (hashes identicos en `matches_stats.csv`, `geometry_stats.csv` y `geometry_summary.json`).
 - [x] Pruebas basicas en `tests/test_core.cpp` y `tests/test_geometry.cpp`; `ctest --test-dir build --output-on-failure` pasa 3/3.
 - [x] Entorno Python local `.venv/` con `opencv-python-headless 5.1.0`, NumPy, Pillow y matplotlib.
 - [x] Scripts de Fase 1 en `tools/capture/`: organizacion, QC, contact sheet, frames y orquestador.
