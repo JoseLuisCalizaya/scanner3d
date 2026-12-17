@@ -5,6 +5,7 @@ cmake-build-*/
 # Datos y resultados
 data/captures/
 data/processed/
+data/calibration/
 out/*
 !out/.gitkeep
 *.ply

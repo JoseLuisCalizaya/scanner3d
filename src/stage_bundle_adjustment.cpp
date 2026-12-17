@@ -26,7 +26,9 @@ BundleAdjustmentStageResult run_bundle_adjustment_stage(
   options.huber_delta_px = config.ba_huber_delta_px;
   options.max_iterations = config.ba_max_iterations;
 
-  const CameraIntrinsics camera{config.fx, config.fy, config.cx, config.cy};
+  const CameraIntrinsics camera{config.fx, config.fy, config.cx, config.cy,
+                                config.k1, config.k2, config.p1, config.p2,
+                                config.k3};
   const auto start = std::chrono::steady_clock::now();
   const BundleAdjustmentResult ba =
       run_bundle_adjustment(sfm_result, feature_sets, camera, options);

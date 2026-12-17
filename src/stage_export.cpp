@@ -50,7 +50,9 @@ ExportStageResult run_export_stage(
     throw std::runtime_error("export: bundle adjustment no es valido");
   }
   const SfmResult& reconstruction = ba_result.reconstruction;
-  const CameraIntrinsics camera{config.fx, config.fy, config.cx, config.cy};
+  const CameraIntrinsics camera{config.fx, config.fy, config.cx, config.cy,
+                                config.k1, config.k2, config.p1, config.p2,
+                                config.k3};
 
   ExportStageResult result;
   const auto start = std::chrono::steady_clock::now();

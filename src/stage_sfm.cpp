@@ -36,8 +36,12 @@ SfmStageResult run_sfm_stage(
   const auto start = std::chrono::steady_clock::now();
   SfmStageResult result;
   result.total_images = images.size();
-  result.reconstruction = run_incremental_sfm(feature_sets, pair_results, CameraIntrinsics{
-      config.fx, config.fy, config.cx, config.cy}, options);
+  result.reconstruction = run_incremental_sfm(
+      feature_sets,
+      pair_results,
+      CameraIntrinsics{config.fx, config.fy, config.cx, config.cy,
+                       config.k1, config.k2, config.p1, config.p2, config.k3},
+      options);
   result.elapsed_ms = std::chrono::duration<double, std::milli>(
       std::chrono::steady_clock::now() - start).count();
 

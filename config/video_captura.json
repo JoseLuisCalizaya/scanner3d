@@ -1,6 +1,7 @@
 {
   "images_dir": "data/captures/video_captura/raw",
   "output_dir": "out/video_captura",
+  "calibration_file": "",
   "image_width": 800,
   "image_height": 600,
   "fx": 600.0,
@@ -9,6 +10,9 @@
   "cy": 300.0,
   "k1": 0.0,
   "k2": 0.0,
+  "k3": 0.0,
+  "p1": 0.0,
+  "p2": 0.0,
   "max_features": 1200,
   "quality_level": 0.003,
   "min_distance": 10,

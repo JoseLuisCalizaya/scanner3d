@@ -48,10 +48,11 @@ la reduccion de error y la camara fija; `scanner_ply_tests` valida el formato PL
 ## Estado C++ actual
 
 Configuracion base (`config/video_captura.json`): 800x600, `fx=fy=600`, `cx=400`,
-`cy=300`, `k1=k2=0`, `max_features=1200`, `quality_level=0.003`, `min_distance=10`,
-`descriptor_radius=16`, `max_pair_gap=3`, `match_ratio=0.75`,
-`ransac_threshold_px=3.0`, `ransac_max_iterations=3000`, `ransac_confidence=0.999`,
-`sfm_min_parallax_deg=1.0`, `ba_huber_delta_px=2.0`, `ba_max_iterations=50`.
+`cy=300`, `k1=k2=k3=p1=p2=0`, `calibration_file=""`, `max_features=1200`,
+`quality_level=0.003`, `min_distance=10`, `descriptor_radius=16`, `max_pair_gap=3`,
+`match_ratio=0.75`, `ransac_threshold_px=3.0`, `ransac_max_iterations=3000`,
+`ransac_confidence=0.999`, `sfm_min_parallax_deg=1.0`, `ba_huber_delta_px=2.0`,
+`ba_max_iterations=50`.
 
 ```bash
 ./build/scanner3d --config config/video_captura.json
@@ -76,6 +77,36 @@ Genera en `out/video_captura/`:
 
 Opciones: `--images`, `--out`, `--max-features`, `--version`, `--help`.
 
+## Calibracion real de camara (opcional)
+
+El nucleo C++ soporta el modelo de distorsion `k1, k2, p1, p2, k3` y carga opcionalmente un JSON de calibracion mediante `calibration_file` en `config/video_captura.json`. Con `calibration_file` vacio se mantiene la `K` aproximada (opcion B) y los resultados actuales no cambian.
+
+Herramientas en `tools/calibration/`:
+
+```bash
+# 1. Generar tablero para imprimir al 100 % de escala
+./.venv/bin/python tools/calibration/make_checkerboard.py \
+  --cols 9 --rows 6 --square-mm 18.0 \
+  --output calibration/checkerboard_9x6_18mm.pdf
+
+# 2. Tomar 10-20 fotos del tablero con el mismo celular/resolucion del escaneo
+#    y guardarlas en data/calibration/photos/
+
+# 3. Calibrar
+./.venv/bin/python tools/calibration/calibrate_camera.py \
+  --input data/calibration/photos \
+  --pattern 9x6 --square-size 18.0 \
+  --output calibration/camera_calibration.json
+```
+
+Luego editar `config/video_captura.json`:
+
+```json
+"calibration_file": "calibration/camera_calibration.json"
+```
+
+y volver a ejecutar el pipeline y las figuras. Detalles en [tools/calibration/README.md](tools/calibration/README.md). Aun no se ha aplicado una calibracion fisica porque faltan las fotos reales del tablero.
+
 ## Entorno Python de apoyo (opcional)
 
 ```bash
@@ -96,6 +127,7 @@ src/               Implementacion C++ (algoritmos, stage_* y pipeline)
 docs/              Planificacion, protocolo de captura y notas de entorno
 tools/capture/     Scripts Python de apoyo para captura y QC
 tools/analysis/    Scripts Python de validacion y figuras
+tools/calibration/ Scripts Python para tablero, calibracion de camara y JSON de intrinsicos
 tests/             Pruebas C++ (`test_core.cpp`, `test_geometry.cpp`, `test_sfm.cpp`, `test_bundle_adjustment.cpp`, `test_ply_io.cpp`, `opencv_smoke.cpp`)
 data/              Datasets (ignorado por git)
 out/               Resultados (ignorado por git; conserva .gitkeep)
@@ -141,5 +173,5 @@ queda pendiente solo si se requiere otro objeto.
 
 1. Decidir si se documentan los 85 posibles outliers o si se aplica solo el filtro extremo `nn > 3.0`.
 2. Cerrar documentacion, reporte y demo con captura + resultado.
-3. Opcional: calibracion real con tablero para sustituir la `K` aproximada.
+3. Siguiente mejora de precision: capturar fotos reales del tablero, ejecutar `tools/calibration/calibrate_camera.py`, activar `calibration_file` y comparar resultados.
 4. Opcional: revisar cobertura de imagenes faltantes si se requiere una nube mas densa.

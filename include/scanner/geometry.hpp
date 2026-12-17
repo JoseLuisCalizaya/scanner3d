@@ -12,6 +12,11 @@ struct CameraIntrinsics {
   double fy = 600.0;
   double cx = 400.0;
   double cy = 300.0;
+  double k1 = 0.0;
+  double k2 = 0.0;
+  double p1 = 0.0;
+  double p2 = 0.0;
+  double k3 = 0.0;
 };
 
 struct Point2D {
@@ -29,6 +34,14 @@ struct TwoViewResult {
   double mean_reprojection_error_px = 0.0;
   double median_parallax_deg = 0.0;
 };
+
+Eigen::Vector2d distort_normalized(
+    const Eigen::Vector2d& point,
+    const CameraIntrinsics& camera);
+
+Eigen::Matrix2d normalized_distortion_jacobian(
+    const Eigen::Vector2d& point,
+    const CameraIntrinsics& camera);
 
 Eigen::Vector2d pixel_to_normalized(const Point2D& point, const CameraIntrinsics& camera);
 Eigen::Vector2d normalized_to_pixel(const Eigen::Vector2d& point, const CameraIntrinsics& camera);

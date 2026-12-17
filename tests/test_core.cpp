@@ -61,8 +61,40 @@ void test_config() {
   }
   check(missing_file_threw, "config rechaza archivo inexistente");
 
+  const fs::path calibration_path =
+      fs::temp_directory_path() / "scanner3d_test_calibration.json";
+  {
+    std::ofstream out(calibration_path);
+    out << "{\"image_width\": 640, \"image_height\": 480, \"fx\": 700.0, "
+           "\"fy\": 710.0, \"cx\": 315.0, \"cy\": 235.0, \"k1\": -0.1, "
+           "\"k2\": 0.02, \"p1\": 0.001, \"p2\": -0.002, \"k3\": 0.003}";
+  }
+  const fs::path calibrated_config_path =
+      fs::temp_directory_path() / "scanner3d_test_calibrated_config.json";
+  {
+    std::ofstream out(calibrated_config_path);
+    out << "{\"calibration_file\": \"" << calibration_path.string()
+        << "\", \"fx\": 500.0, \"image_width\": 800}";
+  }
+  const scanner::Config calibrated = scanner::load_config(calibrated_config_path.string());
+  check(calibrated.image_width == 640 && calibrated.image_height == 480,
+        "config usa dimensiones de calibracion");
+  check(std::fabs(calibrated.fx - 700.0) < 1.0e-9 &&
+            std::fabs(calibrated.fy - 710.0) < 1.0e-9 &&
+            std::fabs(calibrated.cx - 315.0) < 1.0e-9 &&
+            std::fabs(calibrated.cy - 235.0) < 1.0e-9,
+        "config usa intrinsicos de calibracion");
+  check(std::fabs(calibrated.k1 + 0.1) < 1.0e-9 &&
+            std::fabs(calibrated.k2 - 0.02) < 1.0e-9 &&
+            std::fabs(calibrated.p1 - 0.001) < 1.0e-9 &&
+            std::fabs(calibrated.p2 + 0.002) < 1.0e-9 &&
+            std::fabs(calibrated.k3 - 0.003) < 1.0e-9,
+        "config usa distorsion de calibracion");
+
   std::error_code error;
   fs::remove(temp_path, error);
+  fs::remove(calibration_path, error);
+  fs::remove(calibrated_config_path, error);
 }
 
 scanner::GrayImage make_synthetic_image(int width, int height) {

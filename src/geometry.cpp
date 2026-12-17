@@ -187,16 +187,74 @@ double median_value(std::vector<double> values) {
 
 }  // namespace
 
+Eigen::Vector2d distort_normalized(
+    const Eigen::Vector2d& point,
+    const CameraIntrinsics& camera) {
+  const double x = point.x();
+  const double y = point.y();
+  const double r2 = x * x + y * y;
+  const double r4 = r2 * r2;
+  const double r6 = r4 * r2;
+  const double radial = 1.0 + camera.k1 * r2 + camera.k2 * r4 + camera.k3 * r6;
+  const double xd = x * radial + 2.0 * camera.p1 * x * y +
+                    camera.p2 * (r2 + 2.0 * x * x);
+  const double yd = y * radial + camera.p1 * (r2 + 2.0 * y * y) +
+                    2.0 * camera.p2 * x * y;
+  return Eigen::Vector2d(xd, yd);
+}
+
+Eigen::Matrix2d normalized_distortion_jacobian(
+    const Eigen::Vector2d& point,
+    const CameraIntrinsics& camera) {
+  const double x = point.x();
+  const double y = point.y();
+  const double r2 = x * x + y * y;
+  const double r4 = r2 * r2;
+  const double r6 = r4 * r2;
+  const double radial = 1.0 + camera.k1 * r2 + camera.k2 * r4 + camera.k3 * r6;
+  const double slope = camera.k1 + 2.0 * camera.k2 * r2 + 3.0 * camera.k3 * r4;
+  const double dxd_dx =
+      radial + 2.0 * x * x * slope + 2.0 * camera.p1 * y + 6.0 * camera.p2 * x;
+  const double dyd_dy =
+      radial + 2.0 * y * y * slope + 6.0 * camera.p1 * y + 2.0 * camera.p2 * x;
+  const double cross =
+      2.0 * x * y * slope + 2.0 * camera.p1 * x + 2.0 * camera.p2 * y;
+  Eigen::Matrix2d jacobian;
+  jacobian << dxd_dx, cross,
+      cross, dyd_dy;
+  return jacobian;
+}
+
 Eigen::Vector2d pixel_to_normalized(const Point2D& point, const CameraIntrinsics& camera) {
-  return Eigen::Vector2d(
+  const Eigen::Vector2d distorted_point(
       (point.x - camera.cx) / camera.fx,
       (point.y - camera.cy) / camera.fy);
+  Eigen::Vector2d normalized = distorted_point;
+  for (int iteration = 0; iteration < 12; ++iteration) {
+    const Eigen::Vector2d distorted = distort_normalized(normalized, camera);
+    const Eigen::Vector2d error = distorted - distorted_point;
+    if (error.squaredNorm() < 1.0e-24) {
+      break;
+    }
+    const Eigen::Matrix2d jacobian = normalized_distortion_jacobian(normalized, camera);
+    const double determinant = jacobian.determinant();
+    if (std::abs(determinant) < 1.0e-15) {
+      break;
+    }
+    const Eigen::Vector2d delta = jacobian.inverse() * error;
+    normalized -= delta;
+    if (!normalized.allFinite()) {
+      break;
+    }
+  }
+  return normalized;
 }
 
 Eigen::Vector2d normalized_to_pixel(const Eigen::Vector2d& point, const CameraIntrinsics& camera) {
+  const Eigen::Vector2d distorted = distort_normalized(point, camera);
   return Eigen::Vector2d(
-      camera.fx * point.x() + camera.cx,
-      camera.fy * point.y() + camera.cy);
+      camera.fx * distorted.x() + camera.cx,
+      camera.fy * distorted.y() + camera.cy);
 }
 
 bool estimate_essential_8point(

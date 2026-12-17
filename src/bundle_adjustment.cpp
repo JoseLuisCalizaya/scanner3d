@@ -218,18 +218,23 @@ BundleAdjustmentResult run_bundle_adjustment(
         continue;
       }
       const double inv_z = 1.0 / camera_point.z();
-      const double u = camera.fx * camera_point.x() * inv_z + camera.cx;
-      const double v = camera.fy * camera_point.y() * inv_z + camera.cy;
-      const Eigen::Vector2d residual(u - observation.pixel.x(), v - observation.pixel.y());
+      const Eigen::Vector2d normalized(camera_point.x() * inv_z, camera_point.y() * inv_z);
+      const Eigen::Vector2d distorted = distort_normalized(normalized, camera);
+      const Eigen::Vector2d projected(camera.fx * distorted.x() + camera.cx,
+                                      camera.fy * distorted.y() + camera.cy);
+      const Eigen::Vector2d residual = projected - observation.pixel;
       const double norm = residual.norm();
       const double weight =
           norm <= options.huber_delta_px ? 1.0 : options.huber_delta_px / std::max(norm, 1.0e-12);
 
-      Eigen::Matrix<double, 2, 3> projection_jacobian;
-      projection_jacobian << camera.fx * inv_z, 0.0,
-          -camera.fx * camera_point.x() * inv_z * inv_z,
-          0.0, camera.fy * inv_z,
-          -camera.fy * camera_point.y() * inv_z * inv_z;
+      Eigen::Matrix2d pixel_jacobian = normalized_distortion_jacobian(normalized, camera);
+      pixel_jacobian.row(0) *= camera.fx;
+      pixel_jacobian.row(1) *= camera.fy;
+      Eigen::Matrix<double, 2, 3> normalized_jacobian;
+      normalized_jacobian << inv_z, 0.0, -camera_point.x() * inv_z * inv_z,
+          0.0, inv_z, -camera_point.y() * inv_z * inv_z;
+      const Eigen::Matrix<double, 2, 3> projection_jacobian =
+          pixel_jacobian * normalized_jacobian;
 
       const Eigen::Matrix<double, 2, 3> Jp = projection_jacobian * pose.R;
       const std::size_t point_index = static_cast<std::size_t>(observation.point_index);

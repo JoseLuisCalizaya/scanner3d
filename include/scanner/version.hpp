@@ -3,7 +3,7 @@
 namespace scanner {
 
 inline constexpr int kVersionMajor = 0;
-inline constexpr int kVersionMinor = 7;
-inline constexpr int kVersionPatch = 1;
+inline constexpr int kVersionMinor = 8;
+inline constexpr int kVersionPatch = 0;
 
 }  // namespace scanner

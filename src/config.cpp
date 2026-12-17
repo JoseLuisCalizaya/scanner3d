@@ -226,6 +226,8 @@ Config load_config(const std::string& path) {
   Config config;
   config.images_dir = string_or(values, "images_dir", config.images_dir);
   config.output_dir = string_or(values, "output_dir", config.output_dir);
+  config.calibration_file =
+      string_or(values, "calibration_file", config.calibration_file);
   config.image_width = int_or(values, "image_width", config.image_width);
   config.image_height = int_or(values, "image_height", config.image_height);
   config.fx = number_or(values, "fx", config.fx);
@@ -234,6 +236,9 @@ Config load_config(const std::string& path) {
   config.cy = number_or(values, "cy", config.cy);
   config.k1 = number_or(values, "k1", config.k1);
   config.k2 = number_or(values, "k2", config.k2);
+  config.k3 = number_or(values, "k3", config.k3);
+  config.p1 = number_or(values, "p1", config.p1);
+  config.p2 = number_or(values, "p2", config.p2);
   config.max_features = int_or(values, "max_features", config.max_features);
   config.quality_level = number_or(values, "quality_level", config.quality_level);
   config.min_distance = int_or(values, "min_distance", config.min_distance);
@@ -252,6 +257,28 @@ Config load_config(const std::string& path) {
       number_or(values, "ba_huber_delta_px", config.ba_huber_delta_px);
   config.ba_max_iterations =
       int_or(values, "ba_max_iterations", config.ba_max_iterations);
+
+  if (!config.calibration_file.empty()) {
+    std::ifstream calibration_input(config.calibration_file);
+    if (!calibration_input) {
+      throw std::runtime_error("no se pudo abrir calibracion: " + config.calibration_file);
+    }
+    std::ostringstream calibration_buffer;
+    calibration_buffer << calibration_input.rdbuf();
+    Reader calibration_reader(calibration_buffer.str());
+    const auto calibration_values = calibration_reader.parse_object();
+    config.image_width = int_or(calibration_values, "image_width", config.image_width);
+    config.image_height = int_or(calibration_values, "image_height", config.image_height);
+    config.fx = number_or(calibration_values, "fx", config.fx);
+    config.fy = number_or(calibration_values, "fy", config.fy);
+    config.cx = number_or(calibration_values, "cx", config.cx);
+    config.cy = number_or(calibration_values, "cy", config.cy);
+    config.k1 = number_or(calibration_values, "k1", config.k1);
+    config.k2 = number_or(calibration_values, "k2", config.k2);
+    config.k3 = number_or(calibration_values, "k3", config.k3);
+    config.p1 = number_or(calibration_values, "p1", config.p1);
+    config.p2 = number_or(calibration_values, "p2", config.p2);
+  }
 
   if (config.image_width <= 0 || config.image_height <= 0) {
     throw std::runtime_error("config: dimensiones de imagen invalidas");

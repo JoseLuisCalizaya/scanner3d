@@ -30,7 +30,9 @@ GeometryStageResult run_geometry_stage(
   stats << "image_a,image_b,gap,matches,inliers,inlier_ratio,"
            "mean_reprojection_error_px,median_parallax_deg,valid\n";
 
-  const CameraIntrinsics camera{config.fx, config.fy, config.cx, config.cy};
+  const CameraIntrinsics camera{config.fx, config.fy, config.cx, config.cy,
+                                config.k1, config.k2, config.p1, config.p2,
+                                config.k3};
   GeometryStageResult result;
   result.pairs_evaluated = pair_results.size();
   double best_score = -1.0;

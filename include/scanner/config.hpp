@@ -7,6 +7,7 @@ namespace scanner {
 struct Config {
   std::string images_dir = "data/captures/video_captura/raw";
   std::string output_dir = "out/video_captura";
+  std::string calibration_file;
   int image_width = 800;
   int image_height = 600;
   double fx = 600.0;
@@ -15,6 +16,9 @@ struct Config {
   double cy = 300.0;
   double k1 = 0.0;
   double k2 = 0.0;
+  double k3 = 0.0;
+  double p1 = 0.0;
+  double p2 = 0.0;
   int max_features = 1200;
   double quality_level = 0.01;
   int min_distance = 10;
