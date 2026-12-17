@@ -10,8 +10,8 @@ captura.
 aproximada (opcion B), carga de imagenes, features propios, matching con ratio test +
 verificacion mutua, geometria de dos vistas (8 puntos, RANSAC, matriz esencial, pose,
 triangulacion DLT), SFM incremental (tracks, PnP + RANSAC, triangulacion y registro
-por crecimiento) y orquestador `pipeline` separado en archivos `stage_*` ya
-implementados en C++.
+por crecimiento), bundle adjustment (Huber + Levenberg-Marquardt + Schur con Eigen)
+y orquestador `pipeline` separado en archivos `stage_*` ya implementados en C++.
 
 ## Documentación
 
@@ -38,7 +38,8 @@ ctest --test-dir build --output-on-failure
 
 `scanner_tests` prueba `config`, `features` y `matching`; `scanner_geometry_tests`
 prueba 8 puntos, triangulacion, pose, RANSAC y outliers; `scanner_sfm_tests` prueba
-PnP + RANSAC y SFM incremental sintetico; `opencv_smoke` verifica la E/S de imagenes
+PnP + RANSAC y SFM incremental sintetico; `scanner_bundle_adjustment_tests` prueba
+la reduccion de error y la camara fija; `opencv_smoke` verifica la E/S de imagenes
 con OpenCV.
 
 ## Estado C++ actual
@@ -47,7 +48,7 @@ Configuracion base (`config/video_captura.json`): 800x600, `fx=fy=600`, `cx=400`
 `cy=300`, `k1=k2=0`, `max_features=1200`, `quality_level=0.003`, `min_distance=10`,
 `descriptor_radius=16`, `max_pair_gap=3`, `match_ratio=0.75`,
 `ransac_threshold_px=3.0`, `ransac_max_iterations=3000`, `ransac_confidence=0.999`,
-`sfm_min_parallax_deg=1.0`.
+`sfm_min_parallax_deg=1.0`, `ba_huber_delta_px=2.0`, `ba_max_iterations=50`.
 
 ```bash
 ./build/scanner3d --config config/video_captura.json
@@ -63,6 +64,9 @@ Genera en `out/video_captura/`:
 - `geometry_summary.json`: resumen de geometria y par inicial candidato.
 - `sfm_stats.csv`: imagenes registradas, inliers PnP, observaciones y centros de camara.
 - `sfm_summary.json`: resumen de SFM incremental (imagenes registradas, puntos 3D y error).
+- `ba_history.csv`: costo y error medio por iteracion de bundle adjustment.
+- `ba_cameras.csv`: centros de camara refinados y observaciones por imagen.
+- `ba_summary.json`: resumen de BA (error inicial/final, mediana, maximo y opciones).
 
 Opciones: `--images`, `--out`, `--max-features`, `--version`, `--help`.
 
@@ -86,7 +90,7 @@ src/               Implementacion C++ (algoritmos, stage_* y pipeline)
 docs/              Planificacion, protocolo de captura y notas de entorno
 tools/capture/     Scripts Python de apoyo para captura y QC
 tools/analysis/    Scripts Python de validacion y figuras
-tests/             Pruebas C++ (`test_core.cpp`, `opencv_smoke.cpp`)
+tests/             Pruebas C++ (`test_core.cpp`, `test_geometry.cpp`, `test_sfm.cpp`, `test_bundle_adjustment.cpp`, `opencv_smoke.cpp`)
 data/              Datasets (ignorado por git)
 out/               Resultados (ignorado por git; conserva .gitkeep)
 ```
@@ -110,8 +114,8 @@ Detalles en [tools/capture/README.md](tools/capture/README.md).
 Dataset de prueba actual: `video_captura` (33 frames). La captura final con el celular
 queda pendiente solo si se requiere otro objeto.
 
-1. Implementar `bundle adjustment` con Eigen para refinar poses y puntos 3D.
-2. Exportar `out/cloud.ply` con color y metricas de reproyeccion.
-3. Agregar pruebas sinteticas de BA y exportacion `.ply`.
-4. Visualizar el resultado y cerrar documentacion y reporte.
-5. Opcional: calibracion real con tablero para sustituir la `K` aproximada.
+1. Exportar `out/cloud.ply` con color y metricas finales de reproyeccion.
+2. Agregar pruebas sinteticas de exportacion `.ply`.
+3. Visualizar el resultado (nube y trayectoria) y cerrar documentacion y reporte.
+4. Opcional: calibracion real con tablero para sustituir la `K` aproximada.
+5. Opcional: revisar cobertura de imagenes faltantes si se requiere una nube mas densa.

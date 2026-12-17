@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.20)
-project(scanner3d VERSION 0.5.0 LANGUAGES CXX)
+project(scanner3d VERSION 0.6.0 LANGUAGES CXX)
 
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -23,10 +23,12 @@ add_library(scanner_core STATIC
   src/matching.cpp
   src/geometry.cpp
   src/sfm.cpp
+  src/bundle_adjustment.cpp
   src/stage_features.cpp
   src/stage_matching.cpp
   src/stage_geometry.cpp
   src/stage_sfm.cpp
+  src/stage_bundle_adjustment.cpp
   src/pipeline.cpp
 )
 target_include_directories(scanner_core PUBLIC include PRIVATE ${OpenCV_INCLUDE_DIRS})
@@ -53,6 +55,11 @@ if(BUILD_TESTING)
   target_link_libraries(scanner_sfm_tests PRIVATE scanner_core)
   target_compile_options(scanner_sfm_tests PRIVATE -Wall -Wextra -Wpedantic)
   add_test(NAME scanner_sfm_tests COMMAND scanner_sfm_tests)
+
+  add_executable(scanner_bundle_adjustment_tests tests/test_bundle_adjustment.cpp)
+  target_link_libraries(scanner_bundle_adjustment_tests PRIVATE scanner_core)
+  target_compile_options(scanner_bundle_adjustment_tests PRIVATE -Wall -Wextra -Wpedantic)
+  add_test(NAME scanner_bundle_adjustment_tests COMMAND scanner_bundle_adjustment_tests)
 endif()
 
 option(SCANNER_BUILD_OPENCV_SMOKE_TEST "Compilar prueba minima de OpenCV" ON)

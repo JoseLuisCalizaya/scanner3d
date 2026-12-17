@@ -248,6 +248,10 @@ Config load_config(const std::string& path) {
       number_or(values, "ransac_confidence", config.ransac_confidence);
   config.sfm_min_parallax_deg =
       number_or(values, "sfm_min_parallax_deg", config.sfm_min_parallax_deg);
+  config.ba_huber_delta_px =
+      number_or(values, "ba_huber_delta_px", config.ba_huber_delta_px);
+  config.ba_max_iterations =
+      int_or(values, "ba_max_iterations", config.ba_max_iterations);
 
   if (config.image_width <= 0 || config.image_height <= 0) {
     throw std::runtime_error("config: dimensiones de imagen invalidas");
@@ -284,6 +288,12 @@ Config load_config(const std::string& path) {
   }
   if (config.sfm_min_parallax_deg <= 0.0) {
     throw std::runtime_error("config: sfm_min_parallax_deg debe ser > 0");
+  }
+  if (config.ba_huber_delta_px <= 0.0) {
+    throw std::runtime_error("config: ba_huber_delta_px debe ser > 0");
+  }
+  if (config.ba_max_iterations < 1) {
+    throw std::runtime_error("config: ba_max_iterations debe ser >= 1");
   }
   return config;
 }

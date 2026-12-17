@@ -25,6 +25,8 @@ struct Config {
   int ransac_max_iterations = 600;
   double ransac_confidence = 0.999;
   double sfm_min_parallax_deg = 1.0;
+  double ba_huber_delta_px = 2.0;
+  int ba_max_iterations = 20;
 };
 
 Config load_config(const std::string& path);

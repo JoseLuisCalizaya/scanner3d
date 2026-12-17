@@ -8,6 +8,7 @@
 #include <vector>
 
 #include "scanner/image_io.hpp"
+#include "scanner/stage_bundle_adjustment.hpp"
 #include "scanner/stage_features.hpp"
 #include "scanner/stage_geometry.hpp"
 #include "scanner/stage_matching.hpp"
@@ -38,6 +39,8 @@ void run_pipeline(const Config& config) {
             << " max_iterations=" << config.ransac_max_iterations
             << " confidence=" << config.ransac_confidence << '\n';
   std::cout << "SFM: min_parallax_deg=" << config.sfm_min_parallax_deg << '\n';
+  std::cout << "BA: huber_delta_px=" << config.ba_huber_delta_px
+            << " max_iterations=" << config.ba_max_iterations << '\n';
 
   const FeatureStageResult feature_result = run_feature_stage(config, images, output_dir);
   MatchingStageResult matching_result =
@@ -54,6 +57,12 @@ void run_pipeline(const Config& config) {
       feature_result.feature_sets,
       matching_result.pair_results,
       geometry_result,
+      output_dir);
+  const BundleAdjustmentStageResult ba_result = run_bundle_adjustment_stage(
+      config,
+      images,
+      feature_result.feature_sets,
+      sfm_result.reconstruction,
       output_dir);
 
   const double total_wall_ms = std::chrono::duration<double, std::milli>(
@@ -107,6 +116,17 @@ void run_pipeline(const Config& config) {
             << sfm_result.mean_reprojection_error_px << " px\n";
   std::cout << "  tiempo sfm: " << std::fixed << std::setprecision(1) << sfm_result.elapsed_ms
             << " ms\n";
+  std::cout << "\nResumen bundle adjustment:\n";
+  std::cout << "  valido: " << (ba_result.valid ? "si" : "no")
+            << " | convergido: " << (ba_result.converged ? "si" : "no") << '\n';
+  std::cout << "  iteraciones: " << ba_result.iterations << '\n';
+  std::cout << "  imagenes: " << ba_result.images_registered
+            << " | puntos 3D: " << ba_result.points3d << '\n';
+  std::cout << "  error medio reproyeccion: " << std::fixed << std::setprecision(3)
+            << ba_result.initial_mean_reprojection_error_px << " -> "
+            << ba_result.final_mean_reprojection_error_px << " px\n";
+  std::cout << "  tiempo ba: " << std::fixed << std::setprecision(1) << ba_result.elapsed_ms
+            << " ms\n";
   std::cout << "\nSalidas:\n";
   std::cout << "  features: " << (output_dir / "features_stats.csv").string() << '\n';
   std::cout << "  keypoints: " << (output_dir / "previews").string() << '\n';
@@ -116,6 +136,9 @@ void run_pipeline(const Config& config) {
   std::cout << "  resumen geometria: " << (output_dir / "geometry_summary.json").string() << '\n';
   std::cout << "  sfm: " << (output_dir / "sfm_stats.csv").string() << '\n';
   std::cout << "  resumen sfm: " << (output_dir / "sfm_summary.json").string() << '\n';
+  std::cout << "  ba historial: " << (output_dir / "ba_history.csv").string() << '\n';
+  std::cout << "  ba camaras: " << (output_dir / "ba_cameras.csv").string() << '\n';
+  std::cout << "  resumen ba: " << (output_dir / "ba_summary.json").string() << '\n';
   std::cout << "  tiempo total: " << total_wall_ms << " ms\n";
 }
 
