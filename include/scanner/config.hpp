@@ -24,6 +24,7 @@ struct Config {
   double ransac_threshold_px = 2.0;
   int ransac_max_iterations = 600;
   double ransac_confidence = 0.999;
+  double sfm_min_parallax_deg = 1.0;
 };
 
 Config load_config(const std::string& path);

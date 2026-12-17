@@ -46,9 +46,11 @@ scanner3d/
 |   |-- image_io.hpp
 |   |-- matching.hpp
 |   |-- pipeline.hpp
+|   |-- sfm.hpp
 |   |-- stage_features.hpp
 |   |-- stage_geometry.hpp
 |   |-- stage_matching.hpp
+|   |-- stage_sfm.hpp
 |   |-- types.hpp
 |   `-- version.hpp
 |-- src/
@@ -58,9 +60,11 @@ scanner3d/
 |   |-- image_io.cpp
 |   |-- matching.cpp
 |   |-- pipeline.cpp
+|   |-- sfm.cpp
 |   |-- stage_features.cpp
 |   |-- stage_geometry.cpp
 |   |-- stage_matching.cpp
+|   |-- stage_sfm.cpp
 |   `-- main.cpp
 |-- docs/
 |   |-- 00_alcance.md
@@ -73,7 +77,8 @@ scanner3d/
 |   |-- README.md
 |   |-- opencv_smoke.cpp
 |   |-- test_core.cpp
-|   `-- test_geometry.cpp
+|   |-- test_geometry.cpp
+|   `-- test_sfm.cpp
 |-- data/                   # datasets locales (ignorados)
 `-- out/                    # resultados locales (ignorados, conserva .gitkeep)
 ```
@@ -89,18 +94,20 @@ cmake --build build -j
 ## Estado de verificación
 
 - [x] `CMakeLists.txt` configurado con C++17 y Eigen.
-- [x] Binario `scanner3d 0.4.0` compila y ejecuta features + matching + geometry; imprime camara, parametros, resumenes y salidas.
+- [x] Binario `scanner3d 0.5.0` compila y ejecuta features + matching + geometry + SFM incremental; imprime camara, parametros, resumenes y salidas.
 - [x] Repositorio local sincronizado con GitHub en `origin/main`.
 - [x] OpenCV C++ 5.0.0 detectado por CMake y enlazado; `opencv_smoke` verifica `imwrite`/`imread`.
 - [x] Orquestador separado en `include/scanner/pipeline.hpp` y `src/pipeline.cpp`; `main.cpp` solo maneja CLI y configuracion.
 - [x] Etapas separadas en `stage_features.*`, `stage_matching.*` y `stage_geometry.*`; mismo resultado verificado contra la version anterior (hashes identicos en `matches_stats.csv`, `geometry_stats.csv` y `geometry_summary.json`).
-- [x] Pruebas basicas en `tests/test_core.cpp` y `tests/test_geometry.cpp`; `ctest --test-dir build --output-on-failure` pasa 3/3.
+- [x] Pruebas basicas en `tests/test_core.cpp`, `tests/test_geometry.cpp` y `tests/test_sfm.cpp`; `ctest --test-dir build --output-on-failure` pasa 4/4.
 - [x] Entorno Python local `.venv/` con `opencv-python-headless 5.1.0`, NumPy, Pillow y matplotlib.
 - [x] Scripts de Fase 1 en `tools/capture/`: organizacion, QC, contact sheet, frames y orquestador.
 - [x] Fase 1 ejecutada con los 33 frames de `video_captura` (QC: 31 ok, 2 low_sharpness).
 - [x] Config `config/video_captura.json` con `K` aproximada (opcion B: fx=fy=600, cx=400, cy=300).
 - [x] Modulos C++ `config`, `image_io` y `features` compilando; 14,656 keypoints en 33 frames.
 - [x] Modulo `matching`: ratio test 0.75, verificacion mutua, 99 pares con gap 1..3, 4,495 matches (promedio 45.4; mejor par 152).
-- [x] Modulo `geometry`: 8 puntos normalizado, RANSAC, matriz esencial, pose, quiralidad y triangulacion DLT; 99 pares evaluados, 55 validos, candidato inicial `img_020-img_021` (gap 1, 91 inliers, 0.743 px, 6.679 deg).
+- [x] Modulo `geometry`: 8 puntos normalizado, RANSAC, matriz esencial, pose, quiralidad y triangulacion DLT; con config actual (threshold 3.0 px, 3000 iteraciones): 99 pares evaluados, 59 validos, candidato inicial `img_019-img_020` (gap 1, 47 inliers, 1.109 px, 11.104 deg).
 - [x] Pruebas sinteticas de geometria: 8 puntos, triangulacion, dos vistas y RANSAC con outliers.
-- [ ] Modulo `sfm` incremental con PnP + RANSAC y tracks de puntos.
+- [x] Modulo `sfm` incremental: PnP + RANSAC, triangulacion en mundo, escala de pose relativa, filtros de paralaje/reproyeccion y registro por crecimiento; 26/33 imagenes registradas, 1019 puntos 3D, error medio 1.124 px.
+- [x] Pruebas sinteticas de SFM: PnP con pose conocida y SFM incremental de 5 camaras; resultados deterministas verificados en dos ejecuciones.
+- [ ] Modulo `bundle adjustment` con Eigen.

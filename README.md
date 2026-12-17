@@ -9,7 +9,8 @@ captura.
 **Fase 0 y Fase 1 (scripts) completadas. Fase 2/3 en curso:** configuracion con `K`
 aproximada (opcion B), carga de imagenes, features propios, matching con ratio test +
 verificacion mutua, geometria de dos vistas (8 puntos, RANSAC, matriz esencial, pose,
-triangulacion DLT) y orquestador `pipeline` separado en archivos `stage_*` ya
+triangulacion DLT), SFM incremental (tracks, PnP + RANSAC, triangulacion y registro
+por crecimiento) y orquestador `pipeline` separado en archivos `stage_*` ya
 implementados en C++.
 
 ## Documentación
@@ -36,15 +37,17 @@ ctest --test-dir build --output-on-failure
 ```
 
 `scanner_tests` prueba `config`, `features` y `matching`; `scanner_geometry_tests`
-prueba 8 puntos, triangulacion, pose, RANSAC y outliers; `opencv_smoke` verifica la
-E/S de imagenes con OpenCV.
+prueba 8 puntos, triangulacion, pose, RANSAC y outliers; `scanner_sfm_tests` prueba
+PnP + RANSAC y SFM incremental sintetico; `opencv_smoke` verifica la E/S de imagenes
+con OpenCV.
 
 ## Estado C++ actual
 
 Configuracion base (`config/video_captura.json`): 800x600, `fx=fy=600`, `cx=400`,
 `cy=300`, `k1=k2=0`, `max_features=1200`, `quality_level=0.003`, `min_distance=10`,
 `descriptor_radius=16`, `max_pair_gap=3`, `match_ratio=0.75`,
-`ransac_threshold_px=2.0`, `ransac_max_iterations=600`, `ransac_confidence=0.999`.
+`ransac_threshold_px=3.0`, `ransac_max_iterations=3000`, `ransac_confidence=0.999`,
+`sfm_min_parallax_deg=1.0`.
 
 ```bash
 ./build/scanner3d --config config/video_captura.json
@@ -58,6 +61,8 @@ Genera en `out/video_captura/`:
 - `matches/*.png`: vistas de matches para pares que incluyen `img_000`.
 - `geometry_stats.csv`: inliers, reproyeccion y paralaje por par evaluado.
 - `geometry_summary.json`: resumen de geometria y par inicial candidato.
+- `sfm_stats.csv`: imagenes registradas, inliers PnP, observaciones y centros de camara.
+- `sfm_summary.json`: resumen de SFM incremental (imagenes registradas, puntos 3D y error).
 
 Opciones: `--images`, `--out`, `--max-features`, `--version`, `--help`.
 
@@ -105,9 +110,8 @@ Detalles en [tools/capture/README.md](tools/capture/README.md).
 Dataset de prueba actual: `video_captura` (33 frames). La captura final con el celular
 queda pendiente solo si se requiere otro objeto.
 
-1. Implementar `sfm` incremental con PnP + RANSAC y tracks de puntos.
-2. Implementar `bundle adjustment` con Eigen.
-3. Exportar `out/cloud.ply` con color y metricas de reproyeccion.
-4. Agregar pruebas sinteticas de SfM, BA y exportacion `.ply`.
-5. Visualizar el resultado y cerrar documentacion y reporte.
-6. Opcional: calibracion real con tablero para sustituir la `K` aproximada.
+1. Implementar `bundle adjustment` con Eigen para refinar poses y puntos 3D.
+2. Exportar `out/cloud.ply` con color y metricas de reproyeccion.
+3. Agregar pruebas sinteticas de BA y exportacion `.ply`.
+4. Visualizar el resultado y cerrar documentacion y reporte.
+5. Opcional: calibracion real con tablero para sustituir la `K` aproximada.

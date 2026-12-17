@@ -11,6 +11,7 @@
 #include "scanner/stage_features.hpp"
 #include "scanner/stage_geometry.hpp"
 #include "scanner/stage_matching.hpp"
+#include "scanner/stage_sfm.hpp"
 #include "scanner/version.hpp"
 
 namespace scanner {
@@ -36,6 +37,7 @@ void run_pipeline(const Config& config) {
   std::cout << "Geometria: ransac_threshold_px=" << config.ransac_threshold_px
             << " max_iterations=" << config.ransac_max_iterations
             << " confidence=" << config.ransac_confidence << '\n';
+  std::cout << "SFM: min_parallax_deg=" << config.sfm_min_parallax_deg << '\n';
 
   const FeatureStageResult feature_result = run_feature_stage(config, images, output_dir);
   MatchingStageResult matching_result =
@@ -45,6 +47,13 @@ void run_pipeline(const Config& config) {
       images,
       feature_result.feature_sets,
       matching_result.pair_results,
+      output_dir);
+  const SfmStageResult sfm_result = run_sfm_stage(
+      config,
+      images,
+      feature_result.feature_sets,
+      matching_result.pair_results,
+      geometry_result,
       output_dir);
 
   const double total_wall_ms = std::chrono::duration<double, std::milli>(
@@ -90,6 +99,14 @@ void run_pipeline(const Config& config) {
   }
   std::cout << "  tiempo geometria: " << std::fixed << std::setprecision(1)
             << geometry_result.elapsed_ms << " ms\n";
+  std::cout << "\nResumen sfm:\n";
+  std::cout << "  imagenes registradas: " << sfm_result.images_registered << '/'
+            << sfm_result.total_images << '\n';
+  std::cout << "  puntos 3D: " << sfm_result.points3d << '\n';
+  std::cout << "  error medio reproyeccion: " << std::fixed << std::setprecision(3)
+            << sfm_result.mean_reprojection_error_px << " px\n";
+  std::cout << "  tiempo sfm: " << std::fixed << std::setprecision(1) << sfm_result.elapsed_ms
+            << " ms\n";
   std::cout << "\nSalidas:\n";
   std::cout << "  features: " << (output_dir / "features_stats.csv").string() << '\n';
   std::cout << "  keypoints: " << (output_dir / "previews").string() << '\n';
@@ -97,6 +114,8 @@ void run_pipeline(const Config& config) {
   std::cout << "  vistas de matches: " << (output_dir / "matches").string() << '\n';
   std::cout << "  geometria: " << (output_dir / "geometry_stats.csv").string() << '\n';
   std::cout << "  resumen geometria: " << (output_dir / "geometry_summary.json").string() << '\n';
+  std::cout << "  sfm: " << (output_dir / "sfm_stats.csv").string() << '\n';
+  std::cout << "  resumen sfm: " << (output_dir / "sfm_summary.json").string() << '\n';
   std::cout << "  tiempo total: " << total_wall_ms << " ms\n";
 }
 

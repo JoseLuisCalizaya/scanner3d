@@ -246,6 +246,8 @@ Config load_config(const std::string& path) {
       int_or(values, "ransac_max_iterations", config.ransac_max_iterations);
   config.ransac_confidence =
       number_or(values, "ransac_confidence", config.ransac_confidence);
+  config.sfm_min_parallax_deg =
+      number_or(values, "sfm_min_parallax_deg", config.sfm_min_parallax_deg);
 
   if (config.image_width <= 0 || config.image_height <= 0) {
     throw std::runtime_error("config: dimensiones de imagen invalidas");
@@ -279,6 +281,9 @@ Config load_config(const std::string& path) {
   }
   if (!(config.ransac_confidence > 0.0 && config.ransac_confidence < 1.0)) {
     throw std::runtime_error("config: ransac_confidence debe estar entre 0 y 1");
+  }
+  if (config.sfm_min_parallax_deg <= 0.0) {
+    throw std::runtime_error("config: sfm_min_parallax_deg debe ser > 0");
   }
   return config;
 }

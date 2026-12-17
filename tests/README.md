@@ -14,6 +14,9 @@ Pruebas C++ del proyecto usando `ctest`.
   - triangulacion DLT;
   - dos vistas: rotacion, traslacion, inliers, reproyeccion y paralaje;
   - RANSAC con outliers.
+- `test_sfm.cpp` -> objetivo `scanner_sfm_tests`:
+  - PnP + RANSAC con pose conocida;
+  - SFM incremental sintetico con 5 camaras y puntos 3D conocidos.
 - `opencv_smoke.cpp` -> objetivo `opencv_smoke`:
   - verifica `imwrite`/`imread` de OpenCV.
 
@@ -27,5 +30,5 @@ ctest --test-dir build --output-on-failure
 
 ## Pendiente
 
-- Pruebas de `sfm` incremental (PnP + RANSAC y tracks).
-- Pruebas de `bundle adjustment` y exportacion `.ply`.
+- Pruebas de `bundle adjustment`.
+- Pruebas de exportacion `.ply` y metricas finales.

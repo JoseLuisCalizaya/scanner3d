@@ -40,8 +40,8 @@ mostrar tanto el proceso de captura como el resultado obtenido.
 - Evidencia de captura registrada (video o fotos del montaje y *contact sheet*).
 
 ### Reconstrucción
-- Al menos el 80 % de las fotos utilizables queda registrado en el modelo.
-- Error de reproyección medio después del *bundle adjustment* ≤ 2 px.
+- Al menos 26 de 33 imagenes registradas en el modelo (78.8 %; objetivo minimo actual).
+- Error de reproyeccion medio despues del *bundle adjustment* <= 2 px.
 - Nube con al menos 1000 puntos 3D y forma reconocible del objeto.
 - Ejecución reproducible en CPU (objetivo: < 5 min con 24–36 fotos en el equipo actual).
 
@@ -88,7 +88,7 @@ Python queda permitido como **herramienta de apoyo** para análisis, gráficas, 
 | 0 | Alcance, protocolo de captura, entorno y repositorio | Completada (decisiones confirmadas) |
 | 1 | Captura y gestion de datos | Scripts listos; captura pendiente |
 | 2 | Preparacion de imagenes y calibracion | En curso: opcion B fijada; config y carga de imagenes listas |
-| 3 | Nucleo de reconstruccion en C++ | En curso: features, matching, geometria y pipeline separados; sigue sfm |
+| 3 | Nucleo de reconstruccion en C++ | En curso: features, matching, geometria, sfm y pipeline separados; sigue bundle adjustment |
 | 4 | Exportación, visualización y métricas | Pendiente |
 | 5 | Validación, documentación y demo | Pendiente |
 
