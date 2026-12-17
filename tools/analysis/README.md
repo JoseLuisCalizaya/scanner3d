@@ -8,6 +8,7 @@ Genera figuras y un resumen de validacion a partir de las salidas del pipeline:
 
 - `cloud.ply` -> `cloud_preview.png`
 - `cloud.ply` -> `cloud_demo.png` (demo limpia: fondo oscuro, vistas enfocadas)
+- `cloud.ply` + `ba_poses.csv` + imagenes originales -> `cloud_projection_comparison.png`
 - `sfm_stats.csv` y `ba_cameras.csv` -> `camera_trajectory.png`
 - `ba_history.csv` -> `ba_history.png`
 - `metrics.json` + nube -> `validation_summary.json`
@@ -25,6 +26,11 @@ Por defecto las figuras se guardan en `out/video_captura/figures/`.
 cercano mayor que `--demo-threshold` (por defecto `3.0`; 12 puntos, quedan 1007
 visibles). No modifica `cloud.ply` ni `metrics.json`. Las vistas de la demo usan
 un encuadre enfocado en los percentiles 5-95 de la nube visible.
+
+`cloud_projection_comparison.png` proyecta la nube 3D sobre imagenes originales
+usando `ba_poses.csv` y la `K` de `config/video_captura.json`. Por defecto compara
+`img_020.jpg` e `img_017.jpg`; se puede cambiar con `--views` y la configuracion de
+imagenes con `--config`.
 
 `validation_summary.json` incluye:
 

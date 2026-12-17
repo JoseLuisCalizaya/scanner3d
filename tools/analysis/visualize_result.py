@@ -285,6 +285,95 @@ def plot_camera_trajectory(sfm_rows, ba_rows, output_path):
     plt.close(fig)
 
 
+def load_config(config_path):
+    return json.loads(Path(config_path).read_text(encoding="utf-8"))
+
+
+def load_camera_poses(rows):
+    poses = {}
+    for row in rows:
+        if row.get("registered") != "1":
+            continue
+        try:
+            values = [float(row[f"r{row_index}{column_index}"]) for row_index in range(3) for column_index in range(3)]
+            rotation = np.asarray(values, dtype=float).reshape(3, 3)
+            translation = np.array(
+                [float(row["tx"]), float(row["ty"]), float(row["tz"])], dtype=float
+            )
+        except (KeyError, ValueError):
+            continue
+        poses[row.get("image", "")] = (rotation, translation)
+    return poses
+
+
+def project_points(xyz, rotation, translation, config):
+    camera_points = xyz @ rotation.T + translation
+    depths = camera_points[:, 2]
+    valid = depths > 1.0e-6
+    u = np.full(len(xyz), np.nan)
+    v = np.full(len(xyz), np.nan)
+    u[valid] = config["fx"] * camera_points[valid, 0] / depths[valid] + config["cx"]
+    v[valid] = config["fy"] * camera_points[valid, 1] / depths[valid] + config["cy"]
+    inside = (
+        valid
+        & (u >= 0.0)
+        & (u < config["image_width"])
+        & (v >= 0.0)
+        & (v < config["image_height"])
+    )
+    return u, v, inside
+
+
+def plot_projection_comparison(xyz, colors, poses, config_path, views, output_path):
+    config = load_config(config_path)
+    images_dir = Path(config["images_dir"]).expanduser()
+    if not images_dir.is_absolute():
+        images_dir = REPO_ROOT / images_dir
+    counts = {}
+    fig, axes = plt.subplots(
+        len(views), 2, figsize=(14, 5.2 * len(views)), squeeze=False
+    )
+    for row_index, view in enumerate(views):
+        if view not in poses:
+            raise ValueError(f"vista no registrada en ba_poses.csv: {view}")
+        image_path = images_dir / view
+        if not image_path.is_file():
+            raise FileNotFoundError(str(image_path))
+        image = plt.imread(str(image_path))
+        rotation, translation = poses[view]
+        u, v, inside = project_points(xyz, rotation, translation, config)
+        counts[view] = int(np.count_nonzero(inside))
+
+        original_axis = axes[row_index][0]
+        original_axis.imshow(image)
+        original_axis.set_title(f"Original: {view}")
+        original_axis.axis("off")
+
+        overlay_axis = axes[row_index][1]
+        overlay_axis.imshow(image, alpha=0.45)
+        overlay_axis.scatter(
+            u[inside],
+            v[inside],
+            c=colors[inside],
+            s=18,
+            linewidths=0,
+            alpha=0.95,
+        )
+        overlay_axis.set_xlim(0, image.shape[1])
+        overlay_axis.set_ylim(image.shape[0], 0)
+        overlay_axis.set_aspect("equal")
+        overlay_axis.set_title(f"Nube proyectada: {view} | {counts[view]} puntos en vista")
+        overlay_axis.axis("off")
+
+    fig.suptitle(
+        "scanner3d | comparacion foto original vs nube 3D proyectada", fontsize=13
+    )
+    fig.tight_layout(rect=(0, 0, 1, 0.96))
+    fig.savefig(output_path, dpi=150)
+    plt.close(fig)
+    return counts
+
+
 def plot_ba_history(rows, output_path):
     if not rows:
         raise ValueError("ba_history.csv vacio o inexistente")
@@ -346,6 +435,17 @@ def main():
         default=3.0,
         help="distancia al vecino mas cercano para ocultar outliers solo en la figura de demo",
     )
+    parser.add_argument(
+        "--config",
+        default=str(REPO_ROOT / "config" / "video_captura.json"),
+        help="config con K y carpeta de imagenes para la comparacion de proyeccion",
+    )
+    parser.add_argument(
+        "--views",
+        nargs="+",
+        default=["img_020.jpg", "img_017.jpg"],
+        help="imagenes registradas para comparar original vs nube proyectada",
+    )
     args = parser.parse_args()
 
     capture_dir = Path(args.capture_dir).expanduser().resolve()
@@ -369,8 +469,16 @@ def main():
 
     cloud_path = out_dir / "cloud_preview.png"
     demo_path = out_dir / "cloud_demo.png"
+    projection_path = out_dir / "cloud_projection_comparison.png"
     trajectory_path = out_dir / "camera_trajectory.png"
     history_path = out_dir / "ba_history.png"
+
+    poses = load_camera_poses(read_csv_rows(capture_dir / "ba_poses.csv"))
+    if not poses:
+        raise ValueError("no se encontraron poses en ba_poses.csv")
+    projection_counts = plot_projection_comparison(
+        xyz, colors, poses, args.config, args.views, projection_path
+    )
 
     nn_distances = nearest_neighbor_distances(xyz)
     demo_visible, demo_hidden = plot_cloud_demo(
@@ -404,6 +512,9 @@ def main():
         f"figura demo: {demo_path} | visibles={demo_visible} | ocultos={demo_hidden} "
         f"(nn > {args.demo_threshold:.1f}, solo visualizacion)"
     )
+    print(f"figura proyeccion: {projection_path}")
+    for view, count in projection_counts.items():
+        print(f"  vista {view}: {count} puntos proyectados dentro de la imagen")
     print(f"figura trayectoria: {trajectory_path}")
     print(f"figura historial BA: {history_path}")
     print(f"resumen validacion: {summary_path}")

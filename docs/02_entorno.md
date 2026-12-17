@@ -104,7 +104,7 @@ cmake --build build -j
 ## Estado de verificación
 
 - [x] `CMakeLists.txt` configurado con C++17 y Eigen.
-- [x] Binario `scanner3d 0.7.0` compila y ejecuta features + matching + geometry + SFM incremental + bundle adjustment + exportacion; imprime camara, parametros, resumenes y salidas.
+- [x] Binario `scanner3d 0.7.1` compila y ejecuta features + matching + geometry + SFM incremental + bundle adjustment + exportacion; imprime camara, parametros, resumenes y salidas.
 - [x] Repositorio local sincronizado con GitHub en `origin/main`.
 - [x] OpenCV C++ 5.0.0 detectado por CMake y enlazado; `opencv_smoke` verifica `imwrite`/`imread`.
 - [x] Orquestador separado en `include/scanner/pipeline.hpp` y `src/pipeline.cpp`; `main.cpp` solo maneja CLI y configuracion.
@@ -124,8 +124,10 @@ cmake --build build -j
 - [x] Resultado BA real: 14 iteraciones, convergido, 26/33 imagenes y 1019 puntos conservados; error medio 1.124 -> 0.528 px, mediana 0.396 px, maximo 6.526 px.
 - [x] Resultados BA deterministas verificados en dos ejecuciones (`ba_summary.json`, `ba_history.csv`, `ba_cameras.csv`).
 - [x] Modulo `ply_io` + `stage_export`: exporta `cloud.ply` ASCII con 1019 puntos y 1019 colores, y `metrics.json` con metricas finales y configuracion.
+- [x] `stage_bundle_adjustment` exporta `ba_poses.csv` con `R` y `t` por imagen para proyeccion; `cloud.ply` y `metrics.json` no cambian.
+- [x] Opcion A de visualizacion: `cloud_projection_comparison.png` compara foto original vs nube proyectada en `img_020.jpg` (997 puntos en vista) e `img_017.jpg` (1011 puntos en vista).
 - [x] Prueba `scanner_ply_tests`: valida cabecera, coordenadas, colores y numero de vertices del PLY.
-- [x] Visualizacion y validacion con `tools/analysis/visualize_result.py`: `cloud_preview.png`, `cloud_demo.png`, `camera_trajectory.png`, `ba_history.png` y `validation_summary.json` en `out/video_captura/figures/`.
+- [x] Visualizacion y validacion con `tools/analysis/visualize_result.py`: `cloud_preview.png`, `cloud_demo.png`, `cloud_projection_comparison.png`, `camera_trajectory.png`, `ba_history.png` y `validation_summary.json` en `out/video_captura/figures/`.
 - [x] Demo visual limpia: `cloud_demo.png` con fondo oscuro y vistas enfocadas; oculta solo para la grafica 12 outliers extremos (`nn > 3.0`, quedan 1007 visibles), sin modificar `cloud.ply`.
 - [x] Validacion de nube: 1019/1019 vertices consistentes, 1019 colores; 85 posibles outliers por vecino mas cercano (8.34 %); filtro extremo `nn > 3.0` quitaria 12 y dejaria 1007.
 - [x] Trayectoria de camaras despues de BA visualmente mas coherente que antes de BA.

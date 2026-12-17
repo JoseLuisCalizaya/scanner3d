@@ -88,6 +88,33 @@ BundleAdjustmentStageResult run_bundle_adjustment_stage(
             << ',' << observations_per_image[i] << '\n';
   }
 
+  const fs::path poses_path = output_dir / "ba_poses.csv";
+  std::ofstream poses(poses_path);
+  if (!poses) {
+    throw std::runtime_error("no se pudo escribir: " + poses_path.string());
+  }
+  poses << "image,registered,r00,r01,r02,r10,r11,r12,r20,r21,r22,tx,ty,tz\n";
+  poses << std::setprecision(9);
+  for (std::size_t i = 0; i < images.size(); ++i) {
+    const CameraPose& camera_pose = ba.reconstruction.cameras[i];
+    poses << fs::path(images[i]).filename().string() << ','
+          << (camera_pose.registered ? 1 : 0);
+    if (camera_pose.registered) {
+      for (int row = 0; row < 3; ++row) {
+        for (int column = 0; column < 3; ++column) {
+          poses << ',' << camera_pose.R(row, column);
+        }
+      }
+      poses << ',' << camera_pose.t.x() << ',' << camera_pose.t.y() << ','
+            << camera_pose.t.z();
+    } else {
+      for (int k = 0; k < 12; ++k) {
+        poses << ",0";
+      }
+    }
+    poses << '\n';
+  }
+
   const int fixed_image = options.fixed_image >= 0
                               ? options.fixed_image
                               : (sfm_result.registered_order.empty()

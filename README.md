@@ -69,6 +69,7 @@ Genera en `out/video_captura/`:
 - `sfm_summary.json`: resumen de SFM incremental (imagenes registradas, puntos 3D y error).
 - `ba_history.csv`: costo y error medio por iteracion de bundle adjustment.
 - `ba_cameras.csv`: centros de camara refinados y observaciones por imagen.
+- `ba_poses.csv`: pose completa `R` y `t` por imagen registrada, usada para proyectar la nube.
 - `ba_summary.json`: resumen de BA (error inicial/final, mediana, maximo y opciones).
 - `cloud.ply`: nube de puntos 3D coloreada (ASCII PLY) con 1019 puntos.
 - `metrics.json`: resumen final con imagenes, puntos, errores de BA y configuracion.
@@ -120,6 +121,7 @@ Detalles en [tools/capture/README.md](tools/capture/README.md).
 
 - `cloud_preview.png`: nube coloreada, vista completa y zoom robusto.
 - `cloud_demo.png`: demo limpia con fondo oscuro y vistas enfocadas; para la grafica oculta 12 outliers extremos (`nn > 3.0`, quedan 1007 visibles) sin modificar `cloud.ply`.
+- `cloud_projection_comparison.png`: foto original vs nube 3D proyectada sobre `img_020.jpg` e `img_017.jpg` usando `ba_poses.csv` y `K`.
 - `camera_trajectory.png`: centros de camara antes y despues de BA.
 - `ba_history.png`: costo y error por iteracion.
 - `validation_summary.json`: resumen de validacion de la nube.
