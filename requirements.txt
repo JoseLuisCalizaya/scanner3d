@@ -1,0 +1,6 @@
+# Solo herramientas Python de apoyo (captura, QC, figuras y validacion).
+# El nucleo del escaner es C++ y no depende de este entorno.
+opencv-python-headless==5.1.0
+numpy==2.5.5
+Pillow==13.0.0
+matplotlib==3.11.2

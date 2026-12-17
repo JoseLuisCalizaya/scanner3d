@@ -1,0 +1,23 @@
+# Build
+build/
+cmake-build-*/
+
+# Datos y resultados
+data/captures/
+data/processed/
+out/*
+!out/.gitkeep
+*.ply
+*.obj
+*.pcd
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+.ipynb_checkpoints/
+
+# Editores / sistema
+.vscode/
+.idea/
+.DS_Store

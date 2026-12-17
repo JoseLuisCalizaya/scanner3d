@@ -1,0 +1,86 @@
+# Fase 0 — Entorno y repositorio
+
+## Revisión del entorno (equipo local)
+
+| Componente | Estado detectado |
+|---|---|
+| Compilador | `g++ 16.2.1` |
+| CMake | `4.4.5` |
+| Make | `4.4.1` |
+| Git | `2.56.0` |
+| Eigen | `5.0.1` (header-only, detectado con `pkg-config`) |
+| `nvcc` | `13.4` |
+| GPU en ejecución | **No disponible**: `nvidia-smi` falla ("couldn't communicate with the NVIDIA driver") |
+| CPUs | 12 |
+| RAM | ~9.6 GiB (~2.1 GiB disponibles al revisar) |
+| Python | `3.14.9` |
+| Pillow / NumPy / matplotlib | `13.0.0` / `2.5.4` / `3.11.2` |
+| `cv2` (OpenCV Python) | `5.1.0` en `.venv/` (`opencv-python-headless`); no en el Python global |
+| OpenCV C++ | `5.0.0` instalado por `pacman` (`/usr/include/opencv5`, `/usr/lib/cmake/opencv5`, `/usr/lib/pkgconfig/opencv5.pc`) |
+| Cámaras del equipo | `/dev/video0` y `/dev/video1` presentes (solo prueba; la captura oficial será con celular) |
+| Captura | Manual con cámara del celular; `ffmpeg` y `v4l2-ctl` disponibles como apoyo |
+
+## Decisiones derivadas
+
+1. **Núcleo en C++17 + CMake + Eigen.** Eigen se usa solo para álgebra lineal y optimización.
+2. **OpenCV fuera del núcleo de reconstrucción.** Se enlaza OpenCV 5 (`core`, `imgproc`, `imgcodecs`, `videoio`) solo para captura/E-S de imágenes; el SfM, matching, RANSAC, triangulación y BA son C++ propio + Eigen. No se usa OpenCV para features, matching, calibración ni reconstrucción.
+3. **Plan base en CPU.** CUDA queda como opcional hasta que exista un driver/GPU funcional.
+4. **Python solo como apoyo** (Pillow, NumPy, matplotlib, ffmpeg/v4l2-ctl) para captura rápida, QC, figuras y datos sintéticos.
+5. **Compilación con `-Wall -Wextra -Wpedantic`** y `Release` por defecto.
+6. **Eigen 5.x:** `find_package(Eigen3)` se pide sin versión fija porque el paquete 5.0.1 del sistema no se declara compatible con el rango 3.x.
+
+## Estructura del repositorio
+
+```text
+scanner3d/
+|-- CMakeLists.txt
+|-- README.md
+|-- requirements.txt
+|-- .gitignore
+|-- config/
+|   `-- video_captura.json
+|-- include/scanner/
+|   |-- config.hpp
+|   |-- features.hpp
+|   |-- image_io.hpp
+|   |-- types.hpp
+|   `-- version.hpp
+|-- src/
+|   |-- config.cpp
+|   |-- features.cpp
+|   |-- image_io.cpp
+|   `-- main.cpp
+|-- docs/
+|   |-- 00_alcance.md
+|   |-- 01_protocolo_captura.md
+|   `-- 02_entorno.md
+|-- tools/
+|   |-- capture/            # scripts Python de apoyo para captura/QC
+|   `-- analysis/           # scripts Python de validacion y figuras
+|-- tests/
+|   |-- README.md
+|   `-- opencv_smoke.cpp
+|-- data/                   # datasets locales (ignorados)
+`-- out/                    # resultados locales (ignorados, conserva .gitkeep)
+```
+
+## Comandos de construcción
+
+```bash
+cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+cmake --build build -j
+./build/scanner3d
+```
+
+## Estado de verificación
+
+- [x] `CMakeLists.txt` configurado con C++17 y Eigen.
+- [x] Binario de prueba `scanner3d` compila y muestra versión + versión de Eigen.
+- [x] Repositorio Git inicializado en `scanner3d/` (sin commits todavía).
+- [x] OpenCV C++ 5.0.0 detectado por CMake y enlazado; objetivo `opencv_smoke` verifica `imwrite`/`imread`.
+- [x] Entorno Python local `.venv/` con `opencv-python-headless 5.1.0`, NumPy, Pillow y matplotlib.
+- [x] Scripts de Fase 1 en `tools/capture/`: organizacion, QC, contact sheet, frames y orquestador.
+- [x] Fase 1 ejecutada con los 33 frames de `video_captura` (QC: 31 ok, 2 low_sharpness).
+- [x] Config `config/video_captura.json` con `K` aproximada (opcion B: fx=fy=600, cx=400, cy=300).
+- [x] Modulos C++ `config`, `image_io` y `features` compilando; 14,656 keypoints en 33 frames.
+- [ ] Modulo `matching` y verificacion geometrica.

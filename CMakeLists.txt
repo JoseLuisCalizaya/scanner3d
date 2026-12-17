@@ -1,0 +1,38 @@
+cmake_minimum_required(VERSION 3.20)
+project(scanner3d VERSION 0.2.0 LANGUAGES CXX)
+
+set(CMAKE_CXX_STANDARD 17)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+set(CMAKE_CXX_EXTENSIONS OFF)
+
+if(NOT CMAKE_BUILD_TYPE)
+  set(CMAKE_BUILD_TYPE Release CACHE STRING "Tipo de build" FORCE)
+endif()
+
+# Eigen 5.x no se declara compatible con el rango 3.x; se pide sin version fija.
+find_package(Eigen3 REQUIRED NO_MODULE)
+
+# OpenCV se usa SOLO para captura/E-S de imagenes y dibujo de diagnosticos.
+# Nunca para features, matching, RANSAC ni reconstruccion.
+find_package(OpenCV REQUIRED COMPONENTS core imgproc imgcodecs videoio)
+
+add_library(scanner_core STATIC
+  src/config.cpp
+  src/image_io.cpp
+  src/features.cpp
+)
+target_include_directories(scanner_core PUBLIC include PRIVATE ${OpenCV_INCLUDE_DIRS})
+target_link_libraries(scanner_core PUBLIC Eigen3::Eigen ${OpenCV_LIBS})
+target_compile_options(scanner_core PRIVATE -Wall -Wextra -Wpedantic)
+
+add_executable(scanner3d src/main.cpp)
+target_link_libraries(scanner3d PRIVATE scanner_core)
+target_compile_options(scanner3d PRIVATE -Wall -Wextra -Wpedantic)
+
+option(SCANNER_BUILD_OPENCV_SMOKE_TEST "Compilar prueba minima de OpenCV" ON)
+if(SCANNER_BUILD_OPENCV_SMOKE_TEST)
+  add_executable(opencv_smoke tests/opencv_smoke.cpp)
+  target_include_directories(opencv_smoke PRIVATE ${OpenCV_INCLUDE_DIRS})
+  target_link_libraries(opencv_smoke PRIVATE ${OpenCV_LIBS})
+  target_compile_options(opencv_smoke PRIVATE -Wall -Wextra -Wpedantic)
+endif()
