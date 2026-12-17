@@ -1,5 +1,7 @@
 # scanner3d
 
+Repositorio en GitHub: <https://github.com/JoseLuisCalizaya/scanner3d>
+
 Escáner 3D fotogramétrico implementado desde cero en C++17: a partir de fotos de
 un objeto real se genera una nube de puntos 3D y se documenta el proceso de
 captura.
