@@ -111,7 +111,10 @@ y volver a ejecutar el pipeline y las figuras. Detalles en [tools/calibration/RE
 Se probo tambien `tools/calibration/self_calibrate.py` sobre la reconstruccion del primer test para
 estimar una calibracion aproximada sin tablero. El resultado fue ambiguo (focal estimado entre 600 y
 650 segun parametros) y al aplicarlo cae la cobertura de imagenes; por eso no se activo y la
-configuracion sigue con la opcion B. Detalles en [calibration/README.md](calibration/README.md).
+configuracion sigue con la opcion B. La corrida experimental quedo en `out/video_captura_selfcal` y
+la comparacion frame real vs baseline vs self-cal en
+`out/video_captura_selfcal/figures/calibration_comparison.png`. Detalles en
+[calibration/README.md](calibration/README.md).
 
 ## Entorno Python de apoyo (opcional)
 

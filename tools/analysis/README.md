@@ -41,7 +41,20 @@ imagenes con `--config`.
 - conteo y fraccion de posibles outliers por distancia al vecino;
 - imagenes registradas y error final de BA tomados de `metrics.json`.
 
+## compare_calibrations.py
+
+Compara el frame real contra la nube proyectada de dos corridas: linea base y candidata de calibracion.
+Genera una figura de 3 columnas por vista: frame real, linea base y candidata.
+
+```bash
+./.venv/bin/python tools/analysis/compare_calibrations.py \
+  --baseline-dir out/video_captura --baseline-config config/video_captura.json \
+  --candidate-dir out/video_captura_selfcal --candidate-config config/video_captura_selfcal.json \
+  --output out/video_captura_selfcal/figures/calibration_comparison.png
+```
+
 ## Estado
 
 - `visualize_result.py`: implementado y probado con el dataset `video_captura`.
+- `compare_calibrations.py`: implementado y probado con baseline vs self-cal.
 - Scripts de metricas adicionales: no requeridos por ahora.

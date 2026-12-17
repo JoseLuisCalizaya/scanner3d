@@ -49,6 +49,51 @@ Conclusion: la autocalibracion con este video 800x600 es ambigua/inestable. El f
 estimacion reduce la cobertura de imagenes o empeora el error maximo; no hay una mejora clara
 sobre la opcion B. Por eso no se activo `calibration_file`.
 
+## Corrida con la calibracion estimada y comparacion visual
+
+Se guardo la mejor estimacion experimental en `calibration/camera_calibration_guess.json`:
+
+```text
+fx=621.418199, fy=622.476743, cx=400, cy=300
+k1=-0.071643, k2=0.036247, k3=p1=p2=0
+```
+
+Se ejecuto el pipeline completo en una carpeta separada para no tocar la linea base:
+
+```bash
+./build/scanner3d --config config/video_captura_selfcal.json --out out/video_captura_selfcal
+./.venv/bin/python tools/analysis/visualize_result.py \
+  --capture-dir out/video_captura_selfcal \
+  --config config/video_captura_selfcal.json
+./.venv/bin/python tools/analysis/compare_calibrations.py \
+  --baseline-dir out/video_captura --baseline-config config/video_captura.json \
+  --candidate-dir out/video_captura_selfcal --candidate-config config/video_captura_selfcal.json \
+  --output out/video_captura_selfcal/figures/calibration_comparison.png
+```
+
+Comparacion de metricas:
+
+| Metrica | Linea base K=600 | Self-cal K~622 |
+|---|---|---|
+| Imagenes registradas | 26/33 | 25/33 |
+| Puntos en nube | 1019 | 1170 |
+| Puntos proyectados en `img_020.jpg` | 997 | 1161 |
+| Puntos proyectados en `img_017.jpg` | 1011 | 1165 |
+| BA medio | 0.528 px | 0.544 px |
+| BA mediana | 0.396 px | 0.399 px |
+| BA maximo | 6.526 px | 8.623 px |
+
+Figura de comparacion (frame real, linea base y self-cal):
+
+```text
+out/video_captura_selfcal/figures/calibration_comparison.png
+```
+
+Interpretacion: la autocalibracion agrega puntos e incrementa la densidad proyectada, pero pierde una
+imagen registrada y empeora levemente el error medio/maximo. En la comparacion visual la alineacion
+es muy similar; no hay una mejora clara que justifique cambiar la configuracion oficial. Por eso
+`config/video_captura.json` sigue con `calibration_file` vacio.
+
 ## Calibracion real pendiente
 
 Para obtener una calibracion confiable se necesita el tablero de ajedrez fisico. Seguir

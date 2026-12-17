@@ -122,6 +122,7 @@ cmake --build build -j
 - [x] `stage_bundle_adjustment` exporta `ba_observations.csv` para analisis y autocalibracion.
 - [x] Herramientas de calibracion en `tools/calibration/`: `make_checkerboard.py`, `calibrate_camera.py` y `self_calibrate.py`; prueba sintetica de tablero: 8/8 detectados, RMS 0.314 px.
 - [x] Autocalibracion del primer test probada; resultado ambiguo (focal 600-650, distorsion inestable) y sin mejora clara al aplicarla; no se activo y se documento en `calibration/README.md`.
+- [x] Corrida self-cal en `out/video_captura_selfcal` (25/33 imagenes, 1170 puntos, BA 0.544 px) y comparacion visual contra frame real y linea base en `out/video_captura_selfcal/figures/calibration_comparison.png`; la linea base oficial sigue siendo mejor en cobertura y error maximo.
 - [ ] Capturar fotos reales del tablero con el celular del proyecto, ejecutar `calibrate_camera.py` y activar `calibration_file` en la configuracion.
 - [x] Modulos C++ `config`, `image_io` y `features` compilando; 14,656 keypoints en 33 frames.
 - [x] Modulo `matching`: ratio test 0.75, verificacion mutua, 99 pares con gap 1..3, 4,495 matches (promedio 45.4; mejor par 152).
